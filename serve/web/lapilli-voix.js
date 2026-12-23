@@ -528,7 +528,7 @@ const Voix = (() => {
       : "I am speaking to you and your answer will be read aloud to me: answer as in a conversation, in a few short sentences, without formatting, lists, tables or code, unless I ask for them. My words come from a transcription: if one is obviously wrong, take what I meant.";
   }
   /** And once where it turns typed again. */
-  const finConsigne = () => ((choix.style == null ? (LANGUE === "fr" ? "J'écris de nouveau au clavier : réponds par écrit, comme d'habitude." : "I am typing again: answer in writing, as usual.") : ""));
+  const finConsigne = () => ((choix.style == null ? (LANGUE === "zh" ? "我改回用键盘输入了：请照常用文字回答。" : LANGUE === "fr" ? "J'écris de nouveau au clavier : réponds par écrit, comme d'habitude." : "I am typing again: answer in writing, as usual.") : ""));
 
   // ------------------------------------------------------------------------------------------------------------- the page
   function releve(m) {                                // each reading of /metrics

@@ -43,12 +43,12 @@
     <div class="onglets__liste" role="tablist" aria-label="Views" data-fr-aria-label="Vues">
     <button class="onglet" role="tab" id="onglet-discussion" data-vue="discussion" title="Chat" data-fr-title="Discussion" aria-label="Chat" data-fr-aria-label="Discussion" aria-controls="vue-discussion" aria-selected="true">
       <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-discussion"/></svg><span data-fr="Discussion">Chat</span></button>
-    <button class="onglet" role="tab" id="onglet-images" data-vue="images" title="Images" aria-label="Images" aria-controls="vue-images" aria-selected="false" hidden>
-      <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-image"/></svg><span>Images</span></button>
+    <button class="onglet" role="tab" id="onglet-images" data-vue="images" title="Images" data-fr-title="Images" aria-label="Images" data-fr-aria-label="Images" aria-controls="vue-images" aria-selected="false" hidden>
+      <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-image"/></svg><span data-fr="Images">Images</span></button>
     <button class="onglet" role="tab" id="onglet-moniteur" data-vue="moniteur" title="Monitor" data-fr-title="Moniteur" aria-label="Monitor" data-fr-aria-label="Moniteur" aria-controls="vue-moniteur" aria-selected="false">
       <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-moniteur"/></svg><span data-fr="Moniteur">Monitor</span></button>
-    <button class="onglet" role="tab" id="onglet-experts" data-vue="experts" title="Experts" aria-label="Experts" aria-controls="vue-experts" aria-selected="false" hidden>
-      <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-experts"/></svg><span>Experts</span></button>
+    <button class="onglet" role="tab" id="onglet-experts" data-vue="experts" title="Experts" data-fr-title="Experts" aria-label="Experts" data-fr-aria-label="Experts" aria-controls="vue-experts" aria-selected="false" hidden>
+      <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-experts"/></svg><span data-fr="Experts">Experts</span></button>
     </div>
     <button class="onglet onglet--fenetre" type="button" id="onglet-apropos" data-vue="apropos" title="About" data-fr-title="À propos" aria-label="About" data-fr-aria-label="À propos" aria-haspopup="dialog" aria-controls="apropos" aria-expanded="false">
       <svg class="ic ic--p"><use href="web/lapilli-icons.svg#i-info"/></svg></button>
@@ -176,13 +176,13 @@
           </div>
         </div>
         <div class="champ">
-          <span class="champ__libelle" id="lib-im-format">Format <output id="o-im-format"></output></span>
+          <span class="champ__libelle" id="lib-im-format" data-fr-texte="Format">Format <output id="o-im-format"></output></span>
           <div class="im-formats" id="im-format" role="radiogroup" aria-labelledby="lib-im-format"></div>
         </div>
         <div class="champ" id="im-taille-champ">
           <span class="champ__libelle" id="lib-im-taille" data-fr-texte="Taille">Size <output id="o-im-taille"></output></span>
           <div class="segments segments--deux" id="im-taille" role="radiogroup" aria-labelledby="lib-im-taille">
-            <button type="button" role="radio" data-v="standard">Standard</button><button type="button" role="radio" data-v="grand" data-fr="Grande">Large</button>
+            <button type="button" role="radio" data-v="standard" data-fr="Standard">Standard</button><button type="button" role="radio" data-v="grand" data-fr="Grande">Large</button>
           </div>
         </div>
         <div class="im-libre" id="im-libre" hidden>
@@ -337,7 +337,7 @@
             <table class="table table-requetes" id="table-requetes">
               <thead><tr><th data-fr="Heure">Time</th><th class="c-num" title="The response's number since the server started" data-fr-title="Le numéro de la réponse depuis le départ du serveur">#</th><th class="c-creneau" data-fr="Créneau">Slot</th>
                 <th class="c-point" data-fr="Point d&#x27;entrée">Endpoint</th><th data-fr="Fin">Finish</th>
-                <th class="num c-msg" title="Tokens of the message read by the model" data-fr-title="Jetons du message lus par le modèle">Message</th>
+                <th class="num c-msg" title="Tokens of the message read by the model" data-fr-title="Jetons du message lus par le modèle" data-fr="Message">Message</th>
                 <th class="num c-reut" title="Tokens reused from the cache: they were not read again" data-fr-title="Jetons réutilisés depuis le cache&nbsp;: ils n&#x27;ont pas été relus" data-fr="Réutilisés">Reused</th><th class="num c-ecrit" data-fr="Écrits">Written</th>
                 <th class="num c-lec" title="Tokens read per second, for a message of at least 256 tokens (reused tokens excluded)" data-fr-title="Jetons lus par seconde, pour un message d&#x27;au moins 256 jetons (jetons réutilisés exclus)" data-fr="Lecture">Reading</th>
                 <th class="num" title="Tokens written per second" data-fr-title="Jetons écrits par seconde" data-fr="Écriture">Writing</th>
@@ -828,8 +828,8 @@
         <div class="carte">
           <div class="champ">
             <span class="champ__libelle" id="lib-langue" data-fr="Langue de la page">Page language</span>
-            <div class="segments segments--deux" id="langue" role="radiogroup" aria-labelledby="lib-langue">
-              <button type="button" role="radio" data-v="en" lang="en">English</button><button type="button" role="radio" data-v="fr" lang="fr">Français</button>
+            <div class="segments segments--trois" id="langue" role="radiogroup" aria-labelledby="lib-langue">
+              <button type="button" role="radio" data-v="zh" lang="zh-CN">中文</button><button type="button" role="radio" data-v="en" lang="en">English</button><button type="button" role="radio" data-v="fr" lang="fr">Français</button>
             </div>
           </div>
           <div class="bascule-ligne"><span data-fr="Thème sombre">Dark theme</span>

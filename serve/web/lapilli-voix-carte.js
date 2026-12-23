@@ -36,10 +36,10 @@ const VoixCarte = (() => {
     const i = etat.items[cle], [sorte, x] = cle.split(":");
     if (cle === "listen") return tr("Listening", "Écoute");
     if (cle === "filter") return tr("The filter of the other voices", "Le filtre des autres voix");
-    if (sorte === "ear") return tr(`${i.label}, the ear`, `${i.label}, l'oreille`);
-    if (surCarte(x)) return tr(`${MODELES[x][0]()}, nine voices`, `${MODELES[x][0]()}, neuf voix`);
+    if (sorte === "ear") return tr(`${i.label}, the ear`, `${i.label}, l'oreille`, `${i.label}，耳朵`);
+    if (surCarte(x)) return tr(`${MODELES[x][0]()}, nine voices`, `${MODELES[x][0]()}, neuf voix`, `${MODELES[x][0]()}, 九种声音`);
     const [l, taille] = x.split("-");
-    return taille ? tr(`Larger voices in ${nomLangue(l)}`, `Grandes voix en ${nomLangue(l)}`) : tr(`Voices in ${nomLangue(l)}`, `Voix en ${nomLangue(l)}`);
+    return taille ? tr(`Larger voices in ${nomLangue(l)}`, `Grandes voix en ${nomLangue(l)}`, `在 ${nomLangue(l)} 中更大的声音`) : tr(`Voices in ${nomLangue(l)}`, `Voix en ${nomLangue(l)}`, `${nomLangue(l)} 中的声音`);
   };
 
   // ------------------------------------------------------------------------------------------------------- the server
@@ -201,7 +201,7 @@ const VoixCarte = (() => {
       const cle = JSON.stringify(h);
       if ($v("https-adresses")._cle !== cle) {
         $v("https-adresses")._cle = cle;
-        $v("https-adresses").innerHTML = h.map((x) => `<span class="vx-adresse"><code>${esc(x)}</code><button type="button" class="btn btn--icone btn--mini" data-copier="${esc(x)}" aria-label="${esc(tr(`Copy ${x}`, `Copier ${x}`))}" title="${tr("Copy", "Copier")}">${ic("copier")}</button></span>`).join("");
+        $v("https-adresses").innerHTML = h.map((x) => `<span class="vx-adresse"><code>${esc(x)}</code><button type="button" class="btn btn--icone btn--mini" data-copier="${esc(x)}" aria-label="${esc(tr(`Copy ${x}`, `Copier ${x}`, `复制 ${x}`))}" title="${tr("Copy", "Copier")}">${ic("copier")}</button></span>`).join("");
       }
     } else $v("https-adresses").hidden = true;
     dessinerDetail();
@@ -229,8 +229,8 @@ const VoixCarte = (() => {
       return `<div class="vx-fichier"${sur ? " data-sur" : ""}><span class="vx-fichier__nom"><span>${nom}</span><span class="doux petit">${nf(p.s)}\u00a0s</span></span><span class="vx-fichier__actions">` +
         (sur ? `<span class="vx-fichier__sur">${tr("Remove it?", "L'effacer\u00a0?")}</span><button type="button" class="btn btn--doux btn--petit" data-garder>${tr("Cancel", "Annuler")}</button>` +
             `<button type="button" class="btn btn--accent btn--petit" data-oublier="${p.id}">${tr("Remove", "Effacer")}</button>`
-          : `<button type="button" class="btn btn--icone btn--mini" data-ecouter="${p.id}" title="${tr("Hear it", "L'écouter")}" aria-label="${esc(tr(`Hear ${p.name}`, `Écouter ${p.name}`))}">${ic("jouer")}</button>` +
-            `<button type="button" class="btn btn--icone btn--mini" data-demander="${p.id}" title="${tr("Remove it", "L'effacer")}" aria-label="${esc(tr(`Remove ${p.name}`, `Effacer ${p.name}`))}">${ic("corbeille")}</button>`) +
+          : `<button type="button" class="btn btn--icone btn--mini" data-ecouter="${p.id}" title="${tr("Hear it", "L'écouter")}" aria-label="${esc(tr(`Hear ${p.name}`, `Écouter ${p.name}`, `听 ${p.name}`))}">${ic("jouer")}</button>` +
+            `<button type="button" class="btn btn--icone btn--mini" data-demander="${p.id}" title="${tr("Remove it", "L'effacer")}" aria-label="${esc(tr(`Remove ${p.name}`, `Effacer ${p.name}`, `移除 ${p.name}`))}">${ic("corbeille")}</button>`) +
         "</span></div>";
     }).join("");
     if ($v("gens")._lignes !== lignes) $v("gens").innerHTML = $v("gens")._lignes = lignes;      // a button under a finger is not replaced
@@ -245,13 +245,13 @@ const VoixCarte = (() => {
     for (const [x, montre] of [["barre", vif], ["stop", vif], ["licences", !vif], ["accord-ligne", !vif], ["go", !vif]]) $v("inst-" + x).hidden = !montre;
     if (vif) {
       $v("inst-titre").textContent = tr("Downloading", "Téléchargement");
-      $v("inst-taille").textContent = tr(`${mille(j.done)} of ${mille(j.total)}`, `${mille(j.done)} sur ${mille(j.total)}`);
+      $v("inst-taille").textContent = tr(`${mille(j.done)} of ${mille(j.total)}`, `${mille(j.done)} sur ${mille(j.total)}`, `已完成 ${mille(j.done)}，共 ${mille(j.total)}`);
       $v("inst-plein").style.width = `${j.total ? Math.min(100, 100 * j.done / j.total) : 0}%`;
       const quoi = {starting: tr("Starting", "Démarrage"), checking: tr("Checking what an earlier download left", "Contrôle de ce qu'a laissé un téléchargement précédent"),
                     extracting: tr("Opening the archive", "Ouverture de l'archive"),
                     retrying: tr("The connection was cut: trying again", "La connexion a été coupée\u00a0: nouvel essai")}[j.state];
-      $v("inst-infos").innerHTML = morceaux([quoi || "", j.step ? tr(`File ${nf(j.step)} of ${nf(j.steps)}`, `Fichier ${nf(j.step)} sur ${nf(j.steps)}`) : "",
-        j.speed ? tr(`${mille(j.speed)}/s`, `${mille(j.speed)}/s`) : "", j.left_s != null && j.left_s >= 1 ? tr(`${duree(j.left_s)} left`, `encore ${duree(j.left_s)}`) : ""]);
+      $v("inst-infos").innerHTML = morceaux([quoi || "", j.step ? tr(`File ${nf(j.step)} of ${nf(j.steps)}`, `Fichier ${nf(j.step)} sur ${nf(j.steps)}`, `文件 ${nf(j.step)} / ${nf(j.steps)}`) : "",
+        j.speed ? tr(`${mille(j.speed)}/s`, `${mille(j.speed)}/s`, `${mille(j.speed)}/s`) : "", j.left_s != null && j.left_s >= 1 ? tr(`${duree(j.left_s)} left`, `encore ${duree(j.left_s)}`, `剩余 ${duree(j.left_s)}`) : ""]);
       $v("inst-note").hidden = true;
       return;
     }
@@ -280,7 +280,7 @@ const VoixCarte = (() => {
       boite.replaceChildren(...ls.map((l) => {
         const bloc = document.createElement("div"), moteur = moteurDe(etat.settings.voice[l]);
         bloc.className = "champ"; bloc.dataset.langue = l;
-        bloc.innerHTML = `<span class="champ__libelle" id="lib-vx-voix-${l}"><span>${ls.length > 1 ? tr(`Voice in ${nomLangue(l)}`, `Voix en ${nomLangue(l)}`) : tr("Voice", "Voix")}</span> <output></output></span>` +
+        bloc.innerHTML = `<span class="champ__libelle" id="lib-vx-voix-${l}"><span>${ls.length > 1 ? tr(`Voice in ${nomLangue(l)}`, `Voix en ${nomLangue(l)}`, `${nomLangue(l)} 中的声音`) : tr("Voice", "Voix")}</span> <output></output></span>` +
           `<div class="vx-voix" role="radiogroup" aria-labelledby="lib-vx-voix-${l}"></div>` +
           `<button type="button" class="btn btn--doux btn--petit vx-toutes" data-toutes></button><span class="vx-details morceaux--propres"></span>`;
         const grille = bloc.querySelector(".vx-voix");
@@ -292,7 +292,7 @@ const VoixCarte = (() => {
           b.innerHTML = `${ic("jouer", "ic ic--p vx-une__jouer")}<span class="vx-une__onde" aria-hidden="true"><i></i><i></i><i></i></span><span class="vx-une__nom">${esc(v.name)}</span>`;
           grille.appendChild(b);
         }
-        bloc.querySelector("[data-toutes]").textContent = tr(`Show the ${liste.length} voices`, `Voir les ${liste.length} voix`);
+        bloc.querySelector("[data-toutes]").textContent = tr(`Show the ${liste.length} voices`, `Voir les ${liste.length} voix`, `显示 ${liste.length} 个声音`);
         if (liste.length < 12) bloc.dataset.tout = "true";       // few enough for a phone
         return bloc;
       }));
@@ -306,8 +306,8 @@ const VoixCarte = (() => {
         b.title = fixe("voice") ? tr("Set when the server was started", "Réglé au démarrage du serveur") : `${tr("Hear and choose", "Écouter et choisir")} ${x ? x.name : ""}`;
       }
       bloc.querySelector("output").textContent = v.name;
-      bloc.querySelector(".vx-details").innerHTML = morceaux([surCarte(moteurDe(choisie)) ? tr(`its first language: ${nomLangue(v.native)}`, `sa première langue\u00a0: ${nomLangue(v.native)}`)
-        : tr(`recorded in ${nomLangue(v.native)}`, `enregistrée en ${nomLangue(v.native)}`), v.source]) +
+      bloc.querySelector(".vx-details").innerHTML = morceaux([surCarte(moteurDe(choisie)) ? tr(`its first language: ${nomLangue(v.native)}`, `sa première langue\u00a0: ${nomLangue(v.native)}`, `其第一语言：${nomLangue(v.native)}`)
+        : tr(`recorded in ${nomLangue(v.native)}`, `enregistrée en ${nomLangue(v.native)}`, `录制于${nomLangue(v.native)}`), v.source]) +
         `<span class="morceau">${v.license_url ? `<a href="${esc(v.license_url)}" target="_blank" rel="noopener noreferrer">${esc(licence(v.license))}</a>` : ""}</span>` +
         (v.commercial === false ? `<span class="morceau">${tr("no commercial use", "pas d'usage commercial")}</span>` : "");
     }
@@ -325,28 +325,28 @@ const VoixCarte = (() => {
   // why it listens, or speaks, where it does: the server gives a code and its figures
   function raison(p, parle = false) {
     const g = (m) => `${nf(m / 1024, 1)}\u00a0${tr("GB", "Go")}`;
-    const place = p.need_mib != null && p.free_mib != null ? tr(` (${g(p.need_mib)} needed, ${g(p.free_mib)} free)`, ` (il faut ${g(p.need_mib)}, il y a ${g(p.free_mib)})`) : "";
+    const place = p.need_mib != null && p.free_mib != null ? tr(` (${g(p.need_mib)} needed, ${g(p.free_mib)} free)`, ` (il faut ${g(p.need_mib)}, il y a ${g(p.free_mib)})`, `（需 ${g(p.need_mib)}，剩 ${g(p.free_mib)}）`) : "";
     return {
       free_card: () => tr("this card is free: the model does not use it", "cette carte est libre\u00a0: le modèle ne s'en sert pas"),
       cpu: () => (etat.cards.length && etat.cards.every((c) => c.chat) ? tr("the cards are kept for the model", "les cartes sont gardées pour le modèle") : ""),
       forced_cpu: () => tr("as you chose", "comme tu l'as choisi"), forced_card: () => tr("as you chose", "comme tu l'as choisi"),
       forced_chat_card: () => tr(`as you chose; the model writes up to ${nf((p.chat_cost || 0) * 100)}% slower while it ${parle ? "speaks" : "listens"}`,
-        `comme tu l'as choisi\u00a0; le modèle écrit jusqu'à ${nf((p.chat_cost || 0) * 100)}\u00a0% moins vite pendant qu'elle ${parle ? "parle" : "écoute"}`),
+        `comme tu l'as choisi\u00a0; le modèle écrit jusqu'à ${nf((p.chat_cost || 0) * 100)}\u00a0% moins vite pendant qu'elle ${parle ? "parle" : "écoute"}`, `按你选择；模型写入时慢 ${nf((p.chat_cost || 0) * 100)}%${parle ? "（说话）" : "（倾听）"}`),
       cpu_only: () => tr("this one runs on the processor only", "celle-ci ne tourne que sur le processeur"),
       no_cpu: () => tr("it needs a card: on the processor it would be too slow", "il lui faut une carte\u00a0: sur le processeur, elle serait trop lente"),
-      no_room: () => tr(`not enough room on this card${place}`, `pas assez de place sur cette carte${place}`),
+      no_room: () => tr(`not enough room on this card${place}`, `pas assez de place sur cette carte${place}`, `此显卡空间不足${place}`),
       no_card: () => tr("this card is not in the machine", "cette carte n'est pas dans la machine"),
       no_free_card: () => tr("no card is free of the model", "aucune carte n'est libre du modèle"),
       missing: () => tr("to download", "à télécharger"),
       failed: () => tr("it stopped on its card", "elle s'est arrêtée sur sa carte"),
-      no_ram: () => tr(`not enough memory in this machine${place}`, `pas assez de mémoire dans cette machine${place}`),
+      no_ram: () => tr(`not enough memory in this machine${place}`, `pas assez de mémoire dans cette machine${place}`, `此机器内存不足${place}`),
     }[p.reason]?.() ?? p.reason;
   }
   const phrase = (t, noms) => { const x = String(t || "").trim(); if (!x) return "";
     // (v0.16) a name the page knows (the model, the file, the voice it acts on) keeps the case the server wrote it in
     const nom = [].concat(noms || []).some((n) => n && x.startsWith(n));
     return (nom ? x : x[0].toUpperCase() + x.slice(1)) + (/[.!?…]$/.test(x) ? "" : "."); };
-  const ou = (p) => (p.where === "cpu" ? tr("on the processor", "sur le processeur") : p.where ? tr(`on card ${p.card}`, `sur la carte ${p.card}`) : "");
+  const ou = (p) => (p.where === "cpu" ? tr("on the processor", "sur le processeur") : p.where ? tr(`on card ${p.card}`, `sur la carte ${p.card}`, `在显卡 ${p.card} 上`) : "");
 
   function dessinerDetail() {
     const r = etat.settings, p = etat.places.ear, v = etat.places.voice[langues()[0]];
@@ -355,17 +355,17 @@ const VoixCarte = (() => {
     const panne = (x) => {
       if (!x) return "";
       const nom = MODELES[x.engine] ? MODELES[x.engine][0]() : oreille(x.engine);
-      return tr(`${nom} stopped on card ${x.card}: Monitor > Logs says why`, `${nom} s'est arrêté sur la carte ${x.card}\u00a0: Moniteur › Journal dit pourquoi`);
+      return tr(`${nom} stopped on card ${x.card}: Monitor > Logs says why`, `${nom} s'est arrêté sur la carte ${x.card}\u00a0: Moniteur › Journal dit pourquoi`, `${nom} 在显卡 ${x.card} 上停止：监控 > 日志 说明原因`);
     };
     const reessayer = (x, cle) => (x && !fixe(cle) ? `<button type="button" class="btn btn--doux btn--petit" data-reessayer="${cle}">${tr("Try the card again", "Réessayer la carte")}</button>` : "");
-    const refusee = !p.extra ? "" : p.extra.failed ? panne(p.extra.failed) : tr(`Card ${p.extra.card} has no room for it.`, `La carte ${p.extra.card} n'a pas la place pour elle.`);
+    const refusee = !p.extra ? "" : p.extra.failed ? panne(p.extra.failed) : tr(`Card ${p.extra.card} has no room for it.`, `La carte ${p.extra.card} n'a pas la place pour elle.`, `显卡 ${p.extra.card} 无空间容纳。`);
     const nomVoix = (id) => (etat.voices.find((x) => x.id === id) || {name: id}).name, e = v.extra || {};
     const relais = e.instead_of ? tr(`${nomVoix(e.voice)} speaks for ${nomVoix(e.instead_of)}${e.failed ? "" : `: ${raison({...e, reason: e.refused})}`}`,
-      `${nomVoix(e.voice)} remplace ${nomVoix(e.instead_of)}${e.failed ? "" : `\u00a0: ${raison({...e, reason: e.refused})}`}`) : "";
+      `${nomVoix(e.voice)} remplace ${nomVoix(e.instead_of)}${e.failed ? "" : `\u00a0: ${raison({...e, reason: e.refused})}`}`, `${nomVoix(e.voice)} 由 ${nomVoix(e.instead_of)} 发声${e.failed ? "" : `：${raison({...e, reason: e.refused})}`}`) : "";
     const lignes = [
       [tr("Ear in use", "Oreille en service"), [oreille(p.engine), ou(p)], [p.extra && p.extra.failed ? "" : raison(p), refusee], reessayer(p.extra && p.extra.failed, "ear_place")],
       [tr("Voice in use", "Voix en service"), [MODELES[v.engine][0](), ou(v)], [v.where && !surCarte(v.engine) ? "" : raison(v, true), relais, panne(e.failed)], reessayer(e.failed, "voice_place")],
-      [tr("In memory", "En mémoire"), vive ? [tr("yes", "oui"), n ? trN(n, "1 conversation open", `${n} conversations open`, "1 conversation ouverte", `${n} conversations ouvertes`) : ""]
+      [tr("In memory", "En mémoire"), vive ? [tr("yes", "oui"), n ? trN(n, "1 conversation open", `${n} conversations open`, "1 conversation ouverte", `${n} conversations ouvertes`, `已打开 ${n} 个对话`) : ""]
         : [tr("no, a conversation loads them", "non, une conversation les charge")], [], ""],
     ].map(([k, x, notes, bouton]) => `<dt>${esc(k)}</dt><dd><span class="morceaux--propres">${morceaux(x)}</span>` +
       `${notes.filter((y) => y).map((y) => `<span class="doux petit">${esc(phrase(y, etat.voices.map((x) => x.name)))}</span>`).join("")}${bouton}</dd>`).join("");
@@ -375,7 +375,7 @@ const VoixCarte = (() => {
       choixOreille._cle = aRefaire;
       choixOreille.replaceChildren(option("auto", tr("Automatic", "Automatique")), ...etat.ears.map((e) => option(e.id, e.label)));
       const absentes = etat.ears.map((e) => [e, etat.items[`ear:${e.id}`]]).filter(([, i]) => !i.installed);      // under the list: inside, it is cut
-      $v("oreille-note").innerHTML = morceaux(absentes.map(([e, i]) => tr(`${e.label}: ${mille(i.plan.download)} to download`, `${e.label}\u00a0: ${mille(i.plan.download)} à télécharger`)));
+      $v("oreille-note").innerHTML = morceaux(absentes.map(([e, i]) => tr(`${e.label}: ${mille(i.plan.download)} to download`, `${e.label}\u00a0: ${mille(i.plan.download)} à télécharger`, `${e.label}: 需下载 ${mille(i.plan.download)}`)));
     }
     choixOreille.value = r.ear; choixOreille.disabled = fixe("ear");
     const moteur = moteurDe(r.voice[langues()[0]]);
@@ -402,7 +402,7 @@ const VoixCarte = (() => {
           const go = Math.round(c.free_mib / 102.4) / 10, en = `Card ${c.index}${c.chat ? " (the model)" : ""}, ${nf(go, 1)} GB free`;   // (v0.16) the word agrees with the figure shown
           return option(`card:${c.index}`, trN(go, en, en, `Carte ${c.index}${c.chat ? " (modèle)" : ""}, ${nf(go, 1)}\u00a0Go libre`, `Carte ${c.index}${c.chat ? " (modèle)" : ""}, ${nf(go, 1)}\u00a0Go libres`));
         }));
-      if (r[cle].startsWith("card:") && !etat.cards.some((c) => `card:${c.index}` === r[cle])) choix.append(option(r[cle], tr(`Card ${r[cle].slice(5)}`, `Carte ${r[cle].slice(5)}`)));
+      if (r[cle].startsWith("card:") && !etat.cards.some((c) => `card:${c.index}` === r[cle])) choix.append(option(r[cle], tr(`Card ${r[cle].slice(5)}`, `Carte ${r[cle].slice(5)}`, `显卡 ${r[cle].slice(5)}`)));
     }
     choix.value = r[cle]; choix.disabled = fixe(cle);
   }
@@ -415,7 +415,7 @@ const VoixCarte = (() => {
       const ici = i.installed;
       const bouton = effacer === k ? `<span class="vx-fichier__sur">${tr("Remove it?", "L'effacer\u00a0?")}</span><button type="button" class="btn btn--doux btn--petit" data-garder>${tr("Cancel", "Annuler")}</button>` +
           `<button type="button" class="btn btn--accent btn--petit" data-effacer="${k}">${tr("Remove", "Effacer")}</button>`
-        : ici ? `<button type="button" class="btn btn--icone btn--mini" data-demander="${k}" title="${tr("Remove its files", "Effacer ses fichiers")}" aria-label="${esc(tr(`Remove ${nomElement(k)}`, `Effacer ${nomElement(k)}`))}"${j ? " disabled" : ""}>${ic("corbeille")}</button>`
+        : ici ? `<button type="button" class="btn btn--icone btn--mini" data-demander="${k}" title="${tr("Remove its files", "Effacer ses fichiers")}" aria-label="${esc(tr(`Remove ${nomElement(k)}`, `Effacer ${nomElement(k)}`, `移除 ${nomElement(k)}`))}"${j ? " disabled" : ""}>${ic("corbeille")}</button>`
           : `<button type="button" class="btn btn--doux btn--petit" data-prendre="${k}"${j || (i.plan && i.plan.blocked) ? " disabled" : ""}${i.plan && i.plan.blocked ? ` title="${esc(trServeur(i.plan.blocked))}"` : ""}>${tr("Download", "Télécharger")}</button>`;
       return `<div class="vx-fichier"${effacer === k ? " data-sur" : ""}><span class="vx-fichier__nom"><span>${esc(nomElement(k))}</span><span class="doux petit">${mille(ici ? i.bytes : i.plan ? i.plan.download : i.bytes)}${ici ? "" : tr(", not here", ", pas encore là")}</span></span>` +
         `<span class="vx-fichier__actions">${bouton}</span></div>`;
@@ -523,7 +523,7 @@ const VoixCarte = (() => {
       if (b.dataset.demander) { effacer = b.dataset.demander; dessinerFichiers(); } else if ("garder" in b.dataset) { effacer = null; dessinerFichiers(); } else if (b.dataset.prendre) {
         // its license is beside its name in the list above when it is one the settings need; here it is said before the download
         const i = etat.items[b.dataset.prendre];
-        annonce("info", nomElement(b.dataset.prendre), tr(`License: ${i.plan.licenses.map((x) => licence(x.name)).join(", ")}.`, `Licence\u00a0: ${i.plan.licenses.map((x) => licence(x.name)).join(", ")}.`), 15000,
+        annonce("info", nomElement(b.dataset.prendre), tr(`License: ${i.plan.licenses.map((x) => licence(x.name)).join(", ")}.`, `Licence\u00a0: ${i.plan.licenses.map((x) => licence(x.name)).join(", ")}.`, `许可证：${i.plan.licenses.map((x) => licence(x.name)).join(", ")}`), 15000,
                 {libelle: tr("Accept and download", "Accepter et télécharger"), dessous: true, faire: () => telecharger([b.dataset.prendre])});
       } else if (b.dataset.effacer) {
         const k = b.dataset.effacer;

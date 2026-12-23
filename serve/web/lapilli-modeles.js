@@ -24,20 +24,20 @@ const Catalogue = (() => {
     // (v0.16) a name the page knows (the model, the file, the voice it acts on) keeps the case the server wrote it in
     const nom = [].concat(noms || []).some((n) => n && x.startsWith(n));
     return (nom ? x : x[0].toUpperCase() + x.slice(1)) + (/[.!?…]$/.test(x) ? "" : "."); };
-  const gbT = (o) => tr(`${go(o)} GB`, `${go(o)}\u00a0Go`);
+  const gbT = (o) => tr(`${go(o)} GB`, `${go(o)}\u00a0Go`, `${go(o)} GB`);
   const pct = (a, b) => (b ? Math.max(0, Math.min(100, (100 * a) / b)) : 0);
   function duree(s) {
     s = Math.max(0, Math.round(s));
-    if (s < 60) return tr(`${s} s`, `${s}\u00a0s`);
-    if (s < 3600) { const m = Math.floor(s / 60), r = s % 60; return r && m < 10 ? tr(`${m} min ${r} s`, `${m}\u00a0min ${r}\u00a0s`) : tr(`${m} min`, `${m}\u00a0min`); }
+    if (s < 60) return tr(`${s} s`, `${s}\u00a0s`, `${s} 秒`);
+    if (s < 3600) { const m = Math.floor(s / 60), r = s % 60; return r && m < 10 ? tr(`${m} min ${r} s`, `${m}\u00a0min ${r}\u00a0s`, `${m} 分 ${r} 秒`) : tr(`${m} min`, `${m}\u00a0min`, `${m} 分`); }
     const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
-    return tr(`${h} h ${String(m).padStart(2, "0")} min`, `${h}\u00a0h ${String(m).padStart(2, "0")}\u00a0min`);
+    return tr(`${h} h ${String(m).padStart(2, "0")} min`, `${h}\u00a0h ${String(m).padStart(2, "0")}\u00a0min`, `${h} 小时 ${String(m).padStart(2, "0")} 分钟`);
   }
   // a speed the server measured and the time left at it: the download's over its last second, a build's or a check's
   // over its last minute, its time left once a whole minute is measured (a hard disk keeps its pace for an hour, a build's
   // first seconds may write next to nothing); nothing until it is measured
-  const allure = (x) => morceaux([x && x.speed ? tr(`${nf(x.speed / 1e6)} MB/s`, `${nf(x.speed / 1e6)}\u00a0Mo/s`) : "",
-    x && x.speed && x.left_s != null ? tr(`about ${duree(x.left_s)} left`, `il reste ${duree(x.left_s)} environ`) : ""]);
+  const allure = (x) => morceaux([x && x.speed ? tr(`${nf(x.speed / 1e6)} MB/s`, `${nf(x.speed / 1e6)}\u00a0Mo/s`, `${nf(x.speed / 1e6)} MB/s`) : "",
+    x && x.speed && x.left_s != null ? tr(`about ${duree(x.left_s)} left`, `il reste ${duree(x.left_s)} environ`, `剩余 ${duree(x.left_s)}`) : ""]);
   const besoins = (n) => (n.gpus === 2
     ? tr("2 × V100 32 GB", "2 × V100 32\u00a0Go") : tr("1 × V100 32 GB", "1 × V100 32\u00a0Go"));
   const motEtape = {download: () => tr("Download", "Télécharger"), build: () => tr("Build", "Construire"),
@@ -75,10 +75,10 @@ const Catalogue = (() => {
     const r = ligne(job.model);
     if (job.state === "done") {
       const nom = r && r.name;
-      annonce("succes", tr(`${job.label} is ready`, `${job.label} est prêt`), nom ? tr("It joined the list of models.", "Il a rejoint la liste des modèles.") : "", 9000,
+      annonce("succes", tr(`${job.label} is ready`, `${job.label} est prêt`, `${job.label} 已就绪`), nom ? tr("It joined the list of models.", "Il a rejoint la liste des modèles.") : "", 9000,
               nom ? {libelle: tr("Use it", "L'utiliser"), faire: () => utiliser(nom)} : null);
     } else if (job.state === "failed") {
-      annonce("erreur", tr(`${job.label} could not be downloaded`, `${job.label} n'a pas pu être téléchargé`), phrase(trServeur(job.error || ""), [job.file, job.label, job.model]), 12000);
+      annonce("erreur", tr(`${job.label} could not be downloaded`, `${job.label} n'a pas pu être téléchargé`, `${job.label} 下载失败`), phrase(trServeur(job.error || ""), [job.file, job.label, job.model]), 12000);
     } else if (job.state === "cancelled") {
       annonce("info", tr("The download was stopped", "Le téléchargement a été arrêté"), job.label, 6000);
     }
@@ -109,7 +109,7 @@ const Catalogue = (() => {
       ferme = null;
       $("tl-accord").checked = false;
     } catch (e) {
-      annonce("erreur", tr(`${r.label} could not be downloaded`, `${r.label} n'a pas pu être téléchargé`), phrase(trServeur(e.detail || e.message), [r.label, r.id]), 9000);
+      annonce("erreur", tr(`${r.label} could not be downloaded`, `${r.label} n'a pas pu être téléchargé`, `${r.label} 下载失败`), phrase(trServeur(e.detail || e.message), [r.label, r.id]), 9000);
     }
     dessiner();
     planifier();
@@ -158,9 +158,9 @@ const Catalogue = (() => {
     dessiner();
     try {
       const j = await demanderSuppression(id);
-      annonce("succes", tr(`${nom} removed`, `${nom} supprimé`), tr(`${go(j.freed)}\u00a0GB freed on the disk.`, `${go(j.freed)}\u00a0Go rendus sur le disque.`), 5000);
+      annonce("succes", tr(`${nom} removed`, `${nom} supprimé`, `${nom} 已移除`), tr(`${go(j.freed)}\u00a0GB freed on the disk.`, `${go(j.freed)}\u00a0Go rendus sur le disque.`, `${go(j.freed)}\u00a0GB 磁盘空间已释放。`), 5000);
     } catch (e) {
-      annonce("erreur", tr(`${nom} was not removed`, `${nom} n'a pas été supprimé`), raison(e.detail || e.message, [r && r.name, id, nom]), 8000);
+      annonce("erreur", tr(`${nom} was not removed`, `${nom} n'a pas été supprimé`, `${nom} 未被移除`), raison(e.detail || e.message, [r && r.name, id, nom]), 8000);
     }
     supprimeEnVol = null;
     lire();
@@ -224,7 +224,7 @@ const Catalogue = (() => {
       p.textContent = texte;
       d.append(p);
     };
-    if (r.state === "installed") note(r.unavailable ? tr(`In the model folder, but it cannot run on this server: ${sansPoint(trServeur(r.unavailable))}.`, `Dans le dossier des modèles, mais il ne peut pas tourner sur ce serveur\u00a0: ${sansPoint(trServeur(r.unavailable))}.`)
+    if (r.state === "installed") note(r.unavailable ? tr(`In the model folder, but it cannot run on this server: ${sansPoint(trServeur(r.unavailable))}.`, `Dans le dossier des modèles, mais il ne peut pas tourner sur ce serveur\u00a0: ${sansPoint(trServeur(r.unavailable))}.`, `在模型文件夹中，但无法在此服务器上运行：${sansPoint(trServeur(r.unavailable))}。`)
                                             : tr("In the model folder: it joins the list when the server starts.", "Dans le dossier des modèles\u00a0: il rejoint la liste au démarrage du serveur."), !!r.unavailable);
     else if (r.fits) note(trServeur(r.fits), true);
     const bas = document.createElement("div");
@@ -239,7 +239,7 @@ const Catalogue = (() => {
     } else if (r.state === "absent") {
       if (garde) {
         const k = document.createElement("span");
-        k.className = "offre__note"; k.textContent = tr(`${go(garde.bytes)} GB kept from an earlier download`, `${go(garde.bytes)}\u00a0Go gardés d'un téléchargement précédent`);
+        k.className = "offre__note"; k.textContent = tr(`${go(garde.bytes)} GB kept from an earlier download`, `${go(garde.bytes)}\u00a0Go gardés d'un téléchargement précédent`, `${go(garde.bytes)} GB 保留自之前的下载`);
         bas.append(k);
       }
       const a = document.createElement("div");
@@ -250,7 +250,7 @@ const Catalogue = (() => {
       b.innerHTML = ic("telecharger") + `<span>${esc(garde ? tr("Resume", "Reprendre") : tr("Download", "Télécharger"))}</span>`;
       b.disabled = occupe || !r.measured;
       const titre = occupe ? tr("Another download is running: wait for it.", "Un autre téléchargement est en cours\u00a0: attends-le.")
-        : tr(`Download ${r.label}`, `Télécharger ${r.label}`);
+        : tr(`Download ${r.label}`, `Télécharger ${r.label}`, `下载 ${r.label}`);
       b.title = titre; b.setAttribute("aria-label", titre);
       a.append(b);
       if (garde) {
@@ -258,7 +258,7 @@ const Catalogue = (() => {
         x.type = "button"; x.className = "btn btn--doux btn--petit"; x.dataset.action = "effacer";
         x.textContent = tr("Remove", "Supprimer");
         x.disabled = occupe;
-        x.title = tr(`Remove the ${go(garde.bytes)} GB kept`, `Supprimer les ${go(garde.bytes)}\u00a0Go gardés`);
+        x.title = tr(`Remove the ${go(garde.bytes)} GB kept`, `Supprimer les ${go(garde.bytes)}\u00a0Go gardés`, `移除保留的 ${go(garde.bytes)} GB`);
         a.append(x);
       }
       bas.append(a);
@@ -271,14 +271,14 @@ const Catalogue = (() => {
         c.className = "offre__confirmer";
         const q = document.createElement("span");
         q.textContent = tr(`Remove ${r.label}? Its file (${go(r.size)}\u00a0GB) is deleted from the model folder; you can download it again here.`,
-          `Supprimer ${r.label}\u00a0? Son fichier (${go(r.size)}\u00a0Go) est effacé du dossier des modèles\u00a0; tu pourras le retélécharger ici.`);
+          `Supprimer ${r.label}\u00a0? Son fichier (${go(r.size)}\u00a0Go) est effacé du dossier des modèles\u00a0; tu pourras le retélécharger ici.`, `移除 ${r.label}？其文件（${go(r.size)}\u00a0GB）将从模型文件夹中删除；你可以在此处重新下载。`);
         a.append(boutonTuile("garder", tr("Cancel", "Annuler"), tr("Cancel", "Annuler")),
-          boutonTuile("confirmer", tr("Remove", "Supprimer"), tr(`Remove ${r.label}`, `Supprimer ${r.label}`), false, "btn--accent"));
+          boutonTuile("confirmer", tr("Remove", "Supprimer"), tr(`Remove ${r.label}`, `Supprimer ${r.label}`, `移除 ${r.label}`), false, "btn--accent"));
         c.append(q, a);
         bas.append(c);
       } else {
         a.append(boutonTuile("supprimer", supprimeEnVol === r.id ? tr("Removing…", "Suppression…") : tr("Remove", "Supprimer"),
-          r.removable ? tr(`Remove ${r.label} from the disk`, `Supprimer ${r.label} du disque`) : raison(r.remove_why, [r.name, r.id, r.label]),
+          r.removable ? tr(`Remove ${r.label} from the disk`, `Supprimer ${r.label} du disque`, `从磁盘移除 ${r.label}`) : raison(r.remove_why, [r.name, r.id, r.label]),
           !r.removable || supprimeEnVol != null));
         bas.append(a);
       }
@@ -292,7 +292,7 @@ const Catalogue = (() => {
     sec.hidden = !rows.length;
     if (sec.hidden) return;
     $("mo-catalogue-titre").textContent = rows.every((r) => r.state === "installed") ? tr("In the model folder", "Dans le dossier des modèles") : tr("Available to download", "À télécharger");
-    $("mo-dossier").innerHTML = `<span class="morceau morceau--long">${esc(etat.folder)}</span>` + morceaux([tr(`${go(etat.free)} GB free`, `${go(etat.free)}\u00a0Go libres`)]);
+    $("mo-dossier").innerHTML = `<span class="morceau morceau--long">${esc(etat.folder)}</span>` + morceaux([tr(`${go(etat.free)} GB free`, `${go(etat.free)}\u00a0Go libres`, `${go(etat.free)} GB 可用`)]);
     $("mo-dossier").title = etat.folder;
     const liste = $("mo-catalogue-liste");
     const cle = LANGUE + JSON.stringify([rows, etat.kept, etat.install_job && [etat.install_job.model, etat.install_job.state,
@@ -341,7 +341,7 @@ const Catalogue = (() => {
   }
   function plan(r) {
     const p = r.install;
-    $("tl-titre").textContent = tr(`Download ${r.label}`, `Télécharger ${r.label}`);
+    $("tl-titre").textContent = tr(`Download ${r.label}`, `Télécharger ${r.label}`, `下载 ${r.label}`);
     $("tl-sous-titre").textContent = trServeur(r.description);
     $("tl-taille").textContent = gbT(p.download);
     etapes(p.build ? ["download", "build", "check"] : ["download"], null, null);
@@ -352,18 +352,18 @@ const Catalogue = (() => {
     const reste = Math.max(0, p.download - (p.kept || 0));
     faits($("tl-plan"), [
       [tr("To download", "À télécharger"), !p.kept
-        ? tr(`${go(p.download)} GB · ${nf(p.files)} ${p.files > 1 ? "files" : "file"}`, `${go(p.download)}\u00a0Go · ${nf(p.files)}\u00a0${p.files > 1 ? "fichiers" : "fichier"}`)
-        : reste > 0 ? tr(`${go(reste)} GB left of ${go(p.download)} GB`, `${go(reste)}\u00a0Go restants sur ${go(p.download)}\u00a0Go`)
+        ? tr(`${go(p.download)} GB · ${nf(p.files)} ${p.files > 1 ? "files" : "file"}`, `${go(p.download)}\u00a0Go · ${nf(p.files)}\u00a0${p.files > 1 ? "fichiers" : "fichier"}`, `${go(p.download)} GB · ${nf(p.files)} ${p.files > 1 ? "个文件" : "个文件"}`)
+        : reste > 0 ? tr(`${go(reste)} GB left of ${go(p.download)} GB`, `${go(reste)}\u00a0Go restants sur ${go(p.download)}\u00a0Go`, `${go(reste)} GB 剩余，共 ${go(p.download)} GB`)
         : tr("Nothing left: all of it is here", "Plus rien\u00a0: tout est là")],
-      [tr("Already here", "Déjà là"), p.kept ? tr(`${go(p.kept)} GB, kept from an earlier download`, `${go(p.kept)}\u00a0Go, gardés d'un téléchargement précédent`) : null],
-      [tr("Room needed", "Place nécessaire"), p.build ? tr(`${go(p.disk + p.margin)} GB at most, while the pack is built (${go(p.margin, 0)} GB of it kept free)`, `${go(p.disk + p.margin)}\u00a0Go au plus, pendant la construction (dont ${go(p.margin, 0)}\u00a0Go gardés libres)`)
-        : tr(`${go(p.disk + p.margin)} GB (${go(p.margin, 0)} GB of it kept free)`, `${go(p.disk + p.margin)}\u00a0Go (dont ${go(p.margin, 0)}\u00a0Go gardés libres)`)],
+      [tr("Already here", "Déjà là"), p.kept ? tr(`${go(p.kept)} GB, kept from an earlier download`, `${go(p.kept)}\u00a0Go, gardés d'un téléchargement précédent`, `${go(p.kept)} GB，来自之前的下载`) : null],
+      [tr("Room needed", "Place nécessaire"), p.build ? tr(`${go(p.disk + p.margin)} GB at most, while the pack is built (${go(p.margin, 0)} GB of it kept free)`, `${go(p.disk + p.margin)}\u00a0Go au plus, pendant la construction (dont ${go(p.margin, 0)}\u00a0Go gardés libres)`, `最多 ${go(p.disk + p.margin)} GB，因为模型包正在构建（其中 ${go(p.margin, 0)} GB 保持空闲）`)
+        : tr(`${go(p.disk + p.margin)} GB (${go(p.margin, 0)} GB of it kept free)`, `${go(p.disk + p.margin)}\u00a0Go (dont ${go(p.margin, 0)}\u00a0Go gardés libres)`, `${go(p.disk + p.margin)} GB（其中 ${go(p.margin, 0)} GB 保持空闲）`)],
       [tr("Free on the disk", "Libre sur le disque"), gbT(p.free)],
       [tr("Folder", "Dossier"), etat.folder],
     ]);
     notes([
       p.uses && p.uses.length ? ["info", tr(`First the ${p.uses[0].label} pack (${go(p.uses[0].size)} GB): this model is built from it, and it joins the list too.`,
-                                            `D'abord le paquet ${p.uses[0].label} (${go(p.uses[0].size)}\u00a0Go)\u00a0: ce modèle est construit à partir de lui, et il rejoint la liste lui aussi.`)] : null,
+                                            `D'abord le paquet ${p.uses[0].label} (${go(p.uses[0].size)}\u00a0Go)\u00a0: ce modèle est construit à partir de lui, et il rejoint la liste lui aussi.`, `首先是 ${p.uses[0].label} 模型包（${go(p.uses[0].size)} GB）：该模型基于此构建，它也会加入列表。`)] : null,
       p.build ? ["info", tr("Its pack is built here from its published files, then compared, byte for byte, with the pack measured.",
                             "Son paquet est construit ici à partir de ses fichiers publiés, puis comparé, octet par octet, au paquet mesuré.")] : null,
       r.fits ? ["alerte", trServeur(r.fits)] : null,
@@ -375,8 +375,8 @@ const Catalogue = (() => {
     $("tl-resultat").hidden = true;
     const go_ = $("tl-go");
     go_.hidden = false;
-    go_.textContent = !p.kept ? tr(`Download · ${go(p.download)} GB`, `Télécharger · ${go(p.download)}\u00a0Go`)
-      : reste > 0 ? tr(`Resume · ${go(reste)} GB`, `Reprendre · ${go(reste)}\u00a0Go`) : tr("Resume", "Reprendre");
+    go_.textContent = !p.kept ? tr(`Download · ${go(p.download)} GB`, `Télécharger · ${go(p.download)}\u00a0Go`, `下载 · ${go(p.download)} GB`)
+      : reste > 0 ? tr(`Resume · ${go(reste)} GB`, `Reprendre · ${go(reste)}\u00a0Go`, `继续下载 · ${go(reste)} GB`) : tr("Resume", "Reprendre");
     go_.disabled = !!p.blocked || !$("tl-accord").checked || enCours();
     go_.title = p.blocked ? trServeur(p.blocked) : enCours() ? tr("Another download is running: wait for it.", "Un autre téléchargement est en cours\u00a0: attends-le.")
       : $("tl-accord").checked ? "" : tr("Accept the licenses first", "Accepte d'abord les licences");
@@ -386,10 +386,10 @@ const Catalogue = (() => {
   }
   function suivi(j, r) {
     const fini = !EN_COURS.includes(j.state);
-    const titres = {download: tr(`Downloading ${j.label}`, `Téléchargement de ${j.label}`), build: tr(`Building ${j.label}`, `Construction de ${j.label}`),
-                    check: tr(`Checking ${j.label}`, `Vérification de ${j.label}`), ready: tr(`Adding ${j.label}`, `Ajout de ${j.label}`)};
-    $("tl-titre").textContent = j.state === "done" ? tr(`${j.label} is ready`, `${j.label} est prêt`) : j.state === "failed" ? tr(`${j.label} was not downloaded`, `${j.label} n'a pas été téléchargé`)
-      : j.state === "cancelled" ? tr(`Download of ${j.label} stopped`, `Téléchargement de ${j.label} arrêté`) : titres[j.stage] || titres.download;
+    const titres = {download: tr(`Downloading ${j.label}`, `Téléchargement de ${j.label}`, `正在下载 ${j.label}`), build: tr(`Building ${j.label}`, `Construction de ${j.label}`, `正在构建 ${j.label}`),
+                    check: tr(`Checking ${j.label}`, `Vérification de ${j.label}`, `正在检查 ${j.label}`), ready: tr(`Adding ${j.label}`, `Ajout de ${j.label}`, `正在添加 ${j.label}`)};
+    $("tl-titre").textContent = j.state === "done" ? tr(`${j.label} is ready`, `${j.label} est prêt`, `${j.label} 已就绪`) : j.state === "failed" ? tr(`${j.label} was not downloaded`, `${j.label} n'a pas été téléchargé`, `${j.label} 未下载`)
+      : j.state === "cancelled" ? tr(`Download of ${j.label} stopped`, `Téléchargement de ${j.label} arrêté`, `${j.label} 下载已停止`) : titres[j.stage] || titres.download;
     $("tl-sous-titre").textContent = r ? trServeur(r.description) : "";
     $("tl-taille").textContent = gbT(j.total);
     etapes(j.stages || ["download"], j.state === "done" ? "done" : j.stage, j.state);
@@ -402,22 +402,22 @@ const Catalogue = (() => {
       $("tl-reste").textContent = "";
       $("tl-fichier").textContent = "";
     } else if (j.stage === "build" && j.build && !fini) {
-      $("tl-chiffres").textContent = tr(`${go(p.fait)} of ${go(p.tout)} GB built`, `${go(p.fait)} sur ${go(p.tout)}\u00a0Go construits`);
+      $("tl-chiffres").textContent = tr(`${go(p.fait)} of ${go(p.tout)} GB built`, `${go(p.fait)} sur ${go(p.tout)}\u00a0Go construits`, `已构建 ${go(p.fait)} / ${go(p.tout)} GB`);
       $("tl-reste").innerHTML = allure(j.build);
-      $("tl-fichier").innerHTML = morceaux([tr(`Step ${j.build.index} of ${j.build.count}`, `Étape ${j.build.index} sur ${j.build.count}`),
+      $("tl-fichier").innerHTML = morceaux([tr(`Step ${j.build.index} of ${j.build.count}`, `Étape ${j.build.index} sur ${j.build.count}`, `构建步骤 ${j.build.index} / ${j.build.count}`),
         j.build.what === "drafter" ? tr("adding its drafter", "ajout de son brouillon") : tr("writing the pack", "écriture du paquet")]);
     } else if (j.check && !fini) {
-      $("tl-chiffres").textContent = tr(`${go(p.fait)} of ${go(p.tout)} GB checked`, `${go(p.fait)} sur ${go(p.tout)}\u00a0Go vérifiés`);
+      $("tl-chiffres").textContent = tr(`${go(p.fait)} of ${go(p.tout)} GB checked`, `${go(p.fait)} sur ${go(p.tout)}\u00a0Go vérifiés`, `已校验 ${go(p.fait)} / ${go(p.tout)} GB`);
       $("tl-reste").innerHTML = allure(j.check);
       // a sentence, as a long piece of its line (a line of clean pieces masks the 14 px of each piece's dot: a bare text lost
       // its first letters there, "Its SHA-256" showed "SHA-256", seen on the bench's captures)
       $("tl-fichier").innerHTML = `<span class="morceau morceau--long">${esc(j.state === "verifying" ? tr("Its SHA-256, against the pack measured", "Son SHA-256, contre celui du paquet mesuré")
         : tr("What an earlier download left, before it goes on", "Ce qu'a laissé un téléchargement précédent, avant de continuer"))}</span>`;
     } else {
-      $("tl-chiffres").textContent = tr(`${go(p.fait)} of ${go(p.tout)} GB`, `${go(p.fait)} sur ${go(p.tout)}\u00a0Go`);
+      $("tl-chiffres").textContent = tr(`${go(p.fait)} of ${go(p.tout)} GB`, `${go(p.fait)} sur ${go(p.tout)}\u00a0Go`, `${go(p.fait)} / ${go(p.tout)} GB`);
       $("tl-reste").innerHTML = fini ? "" : allure(j.state === "downloading" ? j : null);
       const quoi = {starting: tr("Starting", "Démarrage"), retrying: tr("The connection was cut: trying again", "La connexion a été coupée\u00a0: nouvel essai")}[j.state];
-      $("tl-fichier").innerHTML = fini ? "" : morceaux([j.step ? tr(`File ${nf(j.step)} of ${nf(j.steps)}`, `Fichier ${nf(j.step)} sur ${nf(j.steps)}`) : "", quoi || j.file || ""]);
+      $("tl-fichier").innerHTML = fini ? "" : morceaux([j.step ? tr(`File ${nf(j.step)} of ${nf(j.steps)}`, `Fichier ${nf(j.step)} sur ${nf(j.steps)}`, `文件 ${nf(j.step)} / ${nf(j.steps)}`) : "", quoi || j.file || ""]);
     }
     $("tl-plan").innerHTML = "";
     notes([]);
@@ -431,11 +431,11 @@ const Catalogue = (() => {
       $("tl-resultat-ic").querySelector("use").setAttribute("href", `${ICONES}#i-${genre === "ok" ? "succes" : genre === "echec" ? "erreur" : "info"}`);
       const k = kept(j.model);
       $("tl-resultat-texte").textContent = j.state === "done"
-        ? (r && r.unavailable ? tr(`It is in the model folder, but cannot run on this server: ${sansPoint(trServeur(r.unavailable))}.`, `Il est dans le dossier des modèles, mais ne peut pas tourner sur ce serveur\u00a0: ${sansPoint(trServeur(r.unavailable))}.`)
-          : r && r.name ? tr(`It joined the list of models, as ${r.name}.`, `Il a rejoint la liste des modèles, sous le nom ${r.name}.`)
+        ? (r && r.unavailable ? tr(`It is in the model folder, but cannot run on this server: ${sansPoint(trServeur(r.unavailable))}.`, `Il est dans le dossier des modèles, mais ne peut pas tourner sur ce serveur\u00a0: ${sansPoint(trServeur(r.unavailable))}.`, `该模型位于模型文件夹中，但无法在此服务器上运行：${sansPoint(trServeur(r.unavailable))}。`)
+          : r && r.name ? tr(`It joined the list of models, as ${r.name}.`, `Il a rejoint la liste des modèles, sous le nom ${r.name}.`, `它已加入模型列表，显示为 ${r.name}。`)
             : tr("It is in the model folder.", "Il est dans le dossier des modèles."))
         : j.state === "failed" ? phrase(trServeur(j.error || ""), [j.file, j.label, j.model])
-          : k ? tr(`${go(k.bytes)} GB downloaded are kept: a resume goes on from there.`, `${go(k.bytes)}\u00a0Go téléchargés sont gardés\u00a0: une reprise continue à partir de là.`)
+          : k ? tr(`${go(k.bytes)} GB downloaded are kept: a resume goes on from there.`, `${go(k.bytes)}\u00a0Go téléchargés sont gardés\u00a0: une reprise continue à partir de là.`, `已下载并保留 ${go(k.bytes)} GB：可从此处继续下载。`)
             : tr("Nothing was kept.", "Rien n'a été gardé.");
     }
     $("tl-go").hidden = !fini || j.state === "done";
@@ -447,10 +447,10 @@ const Catalogue = (() => {
       : j.stage === "check" ? tr("Stop the check", "Arrêter la vérification") : tr("Stop the download", "Arrêter le téléchargement");
     const nom = r && r.name;
     $("tl-utiliser").hidden = !(j.state === "done" && nom);
-    if (nom) $("tl-utiliser").textContent = tr(`Use ${nom}`, `Utiliser ${nom}`);
+    if (nom) $("tl-utiliser").textContent = tr(`Use ${nom}`, `Utiliser ${nom}`, `使用 ${nom}`);
     const k = fini && j.state !== "done" ? kept(j.model) : null;
     $("tl-effacer").hidden = !k;
-    if (k) $("tl-effacer").textContent = tr(`Remove the files kept · ${go(k.bytes)} GB`, `Supprimer les fichiers gardés · ${go(k.bytes)}\u00a0Go`);
+    if (k) $("tl-effacer").textContent = tr(`Remove the files kept · ${go(k.bytes)} GB`, `Supprimer les fichiers gardés · ${go(k.bytes)}\u00a0Go`, `移除已保留的文件 · ${go(k.bytes)} GB`);
     $("tl-annuler").hidden = true;
     $("tl-fermer").hidden = !fini;
   }
@@ -478,13 +478,13 @@ const Catalogue = (() => {
     let pieces;
     if (j && EN_COURS.includes(j.state)) {
       const p = progres(j);
-      pieces = [tr(`${p.mot} ${j.label}`, `${p.mot} de ${j.label}`), `${nf(p.pct)}${LANGUE === "fr" ? "\u00a0%" : "%"}`];
+      pieces = [tr(`${p.mot} ${j.label}`, `${p.mot} de ${j.label}`, `${p.mot} ${j.label}`), `${nf(p.pct)}${LANGUE === "fr" ? "\u00a0%" : "%"}`];
       Apropos.pastille("modeles", {genre: "anneau", p: p.pct, titre: `${pieces[0]} · ${pieces[1]}`});   // (v0.16) the column says it too
     } else {
       pieces = [tete.enService, tete.texte,
-        tete.n > 1 ? tr(`${tete.n} on this server`, `${tete.n} sur ce serveur`) : "",
-        offre ? tr(`${offre} to download`, `${offre} à télécharger`) : ""];
-      Apropos.pastille("modeles", tete.n > 0 ? {texte: nf(tete.n), titre: tr(`${tete.n} on this server`, `${tete.n} sur ce serveur`)} : null);
+        tete.n > 1 ? tr(`${tete.n} on this server`, `${tete.n} sur ce serveur`, `${tete.n} 在此服务器上`) : "",
+        offre ? tr(`${offre} to download`, `${offre} à télécharger`, `${offre} 用于下载`) : ""];
+      Apropos.pastille("modeles", tete.n > 0 ? {texte: nf(tete.n), titre: tr(`${tete.n} on this server`, `${tete.n} sur ce serveur`, `${tete.n} 在此服务器上`)} : null);
     }
     $("mo-resume").innerHTML = morceaux(pieces);
   }

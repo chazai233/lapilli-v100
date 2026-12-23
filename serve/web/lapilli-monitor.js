@@ -19,12 +19,12 @@ const Moniteur = (() => {
 
   // ------------------------------------------------------------------ small helpers
   const css = (nom) => getComputedStyle(document.documentElement).getPropertyValue(nom).trim();
-  const pct = (x, d = 0) => (x == null || !Number.isFinite(+x) ? "–" : tr(`${nf(x * 100, d)}%`, `${nf(x * 100, d)}\u00a0%`));
+  const pct = (x, d = 0) => (x == null || !Number.isFinite(+x) ? "–" : tr(`${nf(x * 100, d)}%`, `${nf(x * 100, d)}\u00a0%`, `${nf(x * 100, d)}%`));
   const pctFin = (x) => (x == null ? "–" : x > 0 && x < 0.005 ? tr("< 1%", "<\u00a01\u00a0%") : x < 1 && x > 0.995 ? tr("> 99%", ">\u00a099\u00a0%") : pct(x));
   const parS = (n) => (n == null ? "–" : n >= 10000 ? `${nf(n / 1000, 1)}k` : nf(n));
   const mo = (mib) => (mib == null ? "–" : go(mib * 1048576));
-  const debit = (mbs) => (mbs == null ? "–" : mbs >= 1000 ? tr(`${nf(mbs / 1024, 2)} GB/s`, `${nf(mbs / 1024, 2)}\u00a0Go/s`) : tr(`${nf(mbs, mbs < 10 ? 1 : 0)} MB/s`, `${nf(mbs, mbs < 10 ? 1 : 0)}\u00a0Mo/s`));
-  const secondes = (s) => (s == null ? "–" : s < 10 ? tr(`${nf(s, 2)} s`, `${nf(s, 2)}\u00a0s`) : s < 100 ? tr(`${nf(s, 1)} s`, `${nf(s, 1)}\u00a0s`) : tr(`${nf(s)} s`, `${nf(s)}\u00a0s`));
+  const debit = (mbs) => (mbs == null ? "–" : mbs >= 1000 ? tr(`${nf(mbs / 1024, 2)} GB/s`, `${nf(mbs / 1024, 2)}\u00a0Go/s`, `${nf(mbs / 1024, 2)} GB/s`) : tr(`${nf(mbs, mbs < 10 ? 1 : 0)} MB/s`, `${nf(mbs, mbs < 10 ? 1 : 0)}\u00a0Mo/s`, `${nf(mbs, mbs < 10 ? 1 : 0)} MB/s`));
+  const secondes = (s) => (s == null ? "–" : s < 10 ? tr(`${nf(s, 2)} s`, `${nf(s, 2)}\u00a0s`, `${nf(s, 2)} 秒`) : s < 100 ? tr(`${nf(s, 1)} s`, `${nf(s, 1)}\u00a0s`, `${nf(s, 1)} 秒`) : tr(`${nf(s)} s`, `${nf(s)}\u00a0s`, `${nf(s)} 秒`));
   const numero = (id) => { const m = /(\d+)$/.exec(String(id || "")); return m ? String(+m[1]) : String(id || "–"); };
   const POINTS = {"/v1/chat/completions": "Chat", "/v1/messages": "Messages", "/v1/responses": "Responses", "/v1/completions": "Completions"};
   const pointDe = (p) => (p ? POINTS[p] || p : "–");
@@ -119,7 +119,7 @@ const Moniteur = (() => {
       svg("line", {x1: x0, x2: x1, y1: y, y2: y, class: k ? "grille" : "base"}, s);
       svg("text", {x: x0 - 8, y: y + 4, "text-anchor": "end", class: "tic"}, s).textContent = etiquettes[k];
     });
-    svg("text", {x: x0, y: H - (o.basTexte || 4), class: "tic"}, s).textContent = tr(`${nf(n)} s ago`, `il y a ${nf(n)}\u00a0s`);
+    svg("text", {x: x0, y: H - (o.basTexte || 4), class: "tic"}, s).textContent = tr(`${nf(n)} s ago`, `il y a ${nf(n)}\u00a0s`, `${nf(n)} 秒前`);
     svg("text", {x: x1, y: H - (o.basTexte || 4), "text-anchor": "end", class: "tic"}, s).textContent = tr("now", "maintenant");
     if (n >= 2) {
       const bas = new Array(n).fill(0);
@@ -159,11 +159,11 @@ const Moniteur = (() => {
       const r = s.getBoundingClientRect();
       const i = Math.max(0, Math.min(n - 1, Math.round(((ev.clientX - r.left - x0) / Math.max(1, x1 - x0)) * (n - 1))));
       viseur.setAttribute("x1", X(i)); viseur.setAttribute("x2", X(i)); viseur.setAttribute("visibility", "visible");
-      const fmt = o.fmt || ((v) => `${nf(v, v < 10 && v % 1 ? 1 : 0)}${o.unite ? tr(` ${o.unite}`, `\u00a0${o.unite}`) : ""}`);
+      const fmt = o.fmt || ((v) => `${nf(v, v < 10 && v % 1 ? 1 : 0)}${o.unite ? tr(` ${o.unite}`, `\u00a0${o.unite}`, ` ${o.unite}`) : ""}`);
       const lignes = o.series.map((x) => ({c: x.c, valeur: val(x, i) == null ? "–" : fmt(val(x, i)), nom: x.nom}));
       if (o.empile && o.series.length > 1) lignes.push({valeur: fmt(o.series.reduce((a, x) => a + (val(x, i) || 0), 0)), nom: tr("in all", "en tout")});
       const ago = n - 1 - i;
-      montrerBulle(ev.clientX, ev.clientY, ago === 0 ? tr("Now", "Maintenant") : tr(`${nf(ago)} s ago`, `Il y a ${nf(ago)}\u00a0s`), lignes);
+      montrerBulle(ev.clientX, ev.clientY, ago === 0 ? tr("Now", "Maintenant") : tr(`${nf(ago)} s ago`, `Il y a ${nf(ago)}\u00a0s`, `${nf(ago)} 秒前`), lignes);
     };
     zone.addEventListener("pointermove", suivre);
     zone.addEventListener("pointerdown", suivre);
@@ -357,18 +357,18 @@ const Moniteur = (() => {
     let detail = [], part = 0, ton = null;
     if (e === "chargement") {
       part = ((live.load || {}).percent || 0) / 100; ton = "lecture";
-      detail = [(live.load || {}).percent != null ? tr(`${nf(live.load.percent)}%`, `${nf(live.load.percent)}\u00a0%`) : null];
+      detail = [(live.load || {}).percent != null ? tr(`${nf(live.load.percent)}%`, `${nf(live.load.percent)}\u00a0%`, `${nf(live.load.percent)}%`) : null];
     } else if (e === "lecture") {
       const lu = partLue(live); part = lu || 0; ton = "lecture";
-      detail = [tr(`${nf(live.prompt_tokens)} tokens`, `${nf(live.prompt_tokens)}\u00a0jetons`), lu != null ? tr(`about ${nf(lu * 100)}%`, `environ ${nf(lu * 100)}\u00a0%`) : null,
-                live.prefill_tok_s_mean ? tr(`${nf(live.prefill_tok_s_mean)} tokens/s`, `${nf(live.prefill_tok_s_mean)}\u00a0jetons/s`) : null];
+      detail = [tr(`${nf(live.prompt_tokens)} tokens`, `${nf(live.prompt_tokens)}\u00a0jetons`, `${nf(live.prompt_tokens)} token`), lu != null ? tr(`about ${nf(lu * 100)}%`, `environ ${nf(lu * 100)}\u00a0%`, `约 ${nf(lu * 100)}%`) : null,
+                live.prefill_tok_s_mean ? tr(`${nf(live.prefill_tok_s_mean)} tokens/s`, `${nf(live.prefill_tok_s_mean)}\u00a0jetons/s`, `${nf(live.prefill_tok_s_mean)} token/秒`) : null];
     } else if (e === "reflexion" || e === "ecriture") {
       ton = e === "reflexion" ? "reflexion" : null;
       const max = enCours && reglages.longueur > 0 ? reglages.longueur : 0;
       part = max ? (live.generated || 0) / max : 0;
-      detail = [trN(live.generated, `${nf(live.generated)} token written`, `${nf(live.generated)} tokens written`, `${nf(live.generated)}\u00a0jeton écrit`, `${nf(live.generated)}\u00a0jetons écrits`), live.tok_s ? tr(`${nf(live.tok_s, 1)} tokens/s`, `${nf(live.tok_s, 1)}\u00a0jetons/s`) : null, live.elapsed_s != null ? tr(`${nf(live.elapsed_s, 1)} s`, `${nf(live.elapsed_s, 1)}\u00a0s`) : null];
+      detail = [trN(live.generated, `${nf(live.generated)} token written`, `${nf(live.generated)} tokens written`, `${nf(live.generated)}\u00a0jeton écrit`, `${nf(live.generated)}\u00a0jetons écrits`, `已写入 ${nf(live.generated)} token`), live.tok_s ? tr(`${nf(live.tok_s, 1)} tokens/s`, `${nf(live.tok_s, 1)}\u00a0jetons/s`, `${nf(live.tok_s, 1)} token/s`) : null, live.elapsed_s != null ? tr(`${nf(live.elapsed_s, 1)} s`, `${nf(live.elapsed_s, 1)}\u00a0s`, `${nf(live.elapsed_s, 1)} 秒`) : null];
     } else if (dern) {
-      detail = [tr(`Last response: ${nf(dern.output_tokens)} ${trN(dern.output_tokens, "token", "tokens", "jeton", "jetons")}${dern.decode_tok_s ? ` at ${nf(dern.decode_tok_s, 1)} tokens/s` : ""}`, `Dernière réponse\u00a0: ${nf(dern.output_tokens)}\u00a0${trN(dern.output_tokens, "token", "tokens", "jeton", "jetons")}${dern.decode_tok_s ? ` à ${nf(dern.decode_tok_s, 1)}\u00a0jetons/s` : ""}`), ilYa(dern.time * 1000)];
+      detail = [tr(`Last response: ${nf(dern.output_tokens)} ${trN(dern.output_tokens, "token", "tokens", "jeton", "jetons")}${dern.decode_tok_s ? ` at ${nf(dern.decode_tok_s, 1)} tokens/s` : ""}`, `Dernière réponse\u00a0: ${nf(dern.output_tokens)}\u00a0${trN(dern.output_tokens, "token", "tokens", "jeton", "jetons")}${dern.decode_tok_s ? ` à ${nf(dern.decode_tok_s, 1)}\u00a0jetons/s` : ""}`, `上次回复：${nf(dern.output_tokens)} ${trN(dern.output_tokens, "token", "tokens", "jeton", "jetons")}${dern.decode_tok_s ? `，速度 ${nf(dern.decode_tok_s, 1)} tokens/s` : ""}`), ilYa(dern.time * 1000)];
     } else {
       detail = [tr("Waiting for a question", "En attente d'une question")];
     }
@@ -384,9 +384,9 @@ const Moniteur = (() => {
     chiffre("vv-ecr", "vu-ecr", ecr == null ? null : nf(ecr, 1));
     $("vc-ecr-note").textContent = ecrit ? tr("now", "maintenant") : dern ? tr("last response", "dernière réponse") : "";
     $("vs-ecr").innerHTML = morceaux([
-      slots.total > 1 ? tr(`${nf(slots.total)} slots · ${nf(slots.active)} busy`, `${nf(slots.total)}\u00a0créneaux · ${nf(slots.active)} ${trN(slots.active, "busy", "busy", "occupé", "occupés")}`) : null,
-      ecrit ? tr(`${nf(live.generated)} ${trN(live.generated, "token", "tokens", "jeton", "jetons")} so far`, `${nf(live.generated)}\u00a0${trN(live.generated, "token", "tokens", "jeton", "jetons")} pour l'instant`) : dern ? tr(`${nf(dern.output_tokens)} ${trN(dern.output_tokens, "token", "tokens", "jeton", "jetons")}`, `${nf(dern.output_tokens)}\u00a0${trN(dern.output_tokens, "token", "tokens", "jeton", "jetons")}`) : tr("no response yet", "pas encore de réponse"),
-      ecrit ? null : dern && dern.drafts_offered ? tr(`drafts ${pct(dern.drafts_accepted / dern.drafts_offered)} accepted`, `${pct(dern.drafts_accepted / dern.drafts_offered)} des brouillons acceptés`) : null]);
+      slots.total > 1 ? tr(`${nf(slots.total)} slots · ${nf(slots.active)} busy`, `${nf(slots.total)}\u00a0créneaux · ${nf(slots.active)} ${trN(slots.active, "busy", "busy", "occupé", "occupés")}`, `${nf(slots.total)} 个槽位 · ${nf(slots.active)} 个忙碌`) : null,
+      ecrit ? tr(`${nf(live.generated)} ${trN(live.generated, "token", "tokens", "jeton", "jetons")} so far`, `${nf(live.generated)}\u00a0${trN(live.generated, "token", "tokens", "jeton", "jetons")} pour l'instant`, `目前共 ${nf(live.generated)} ${trN(live.generated, "token", "tokens", "jeton", "jetons")}`) : dern ? tr(`${nf(dern.output_tokens)} ${trN(dern.output_tokens, "token", "tokens", "jeton", "jetons")}`, `${nf(dern.output_tokens)}\u00a0${trN(dern.output_tokens, "token", "tokens", "jeton", "jetons")}`, `${nf(dern.output_tokens)} ${trN(dern.output_tokens, "token", "tokens", "jeton", "jetons")}`) : tr("no response yet", "pas encore de réponse"),
+      ecrit ? null : dern && dern.drafts_offered ? tr(`drafts ${pct(dern.drafts_accepted / dern.drafts_offered)} accepted`, `${pct(dern.drafts_accepted / dern.drafts_offered)} des brouillons acceptés`, `草稿接受率 ${pct(dern.drafts_accepted / dern.drafts_offered)}`) : null]);
     graphe($("g-ecr"), {titre: tr("Writing speed over the last minute", "Vitesse d'écriture sur la dernière minute"), series: [{nom: tr("Writing", "Écriture"), c: C.ecriture, v: h.tok_s}], unite: tr("tokens/s", "jetons/s"), plancher: 10});
     // reading: this message, otherwise the last long one (a short one is read in an instant)
     // the same rule as a finished response's: a speed only for a message of 256 tokens or more (a short one is read at once)
@@ -395,10 +395,10 @@ const Moniteur = (() => {
     const lec = lit ? live.prefill_tok_s_mean : longue ? lectureDe(longue) : null;
     chiffre("vv-lec", "vu-lec", lec == null || lec <= 0 ? null : nf(lec));
     $("vc-lec-note").textContent = lit ? tr("this message", "ce message") : longue ? tr("last long message", "dernier long message") : "";
-    $("vs-lec").innerHTML = lit ? morceaux([tr(`${nf(live.prompt_tokens)} tokens`, `${nf(live.prompt_tokens)}\u00a0jetons`), live.state === "reading"
-      ? (partLue(live) != null ? tr(`about ${nf(partLue(live) * 100)}% read`, `environ ${nf(partLue(live) * 100)}\u00a0% lus`) : null) : tr("read", "lus")])
-      : longue ? morceaux([tr(`${nf(longue.prompt_tokens - (longue.reused || 0))} tokens in ${secondes(longue.prompt_ms / 1000)}`, `${nf(longue.prompt_tokens - (longue.reused || 0))}\u00a0jetons en ${secondes(longue.prompt_ms / 1000)}`),
-                          longue.prompt_tokens ? tr(`${pctFin((longue.reused || 0) / longue.prompt_tokens)} cached`, `${pctFin((longue.reused || 0) / longue.prompt_tokens)} en cache`) : null])
+    $("vs-lec").innerHTML = lit ? morceaux([tr(`${nf(live.prompt_tokens)} tokens`, `${nf(live.prompt_tokens)}\u00a0jetons`, `${nf(live.prompt_tokens)} token`), live.state === "reading"
+      ? (partLue(live) != null ? tr(`about ${nf(partLue(live) * 100)}% read`, `environ ${nf(partLue(live) * 100)}\u00a0% lus`, `已读取约 ${nf(partLue(live) * 100)}%`) : null) : tr("read", "lus")])
+      : longue ? morceaux([tr(`${nf(longue.prompt_tokens - (longue.reused || 0))} tokens in ${secondes(longue.prompt_ms / 1000)}`, `${nf(longue.prompt_tokens - (longue.reused || 0))}\u00a0jetons en ${secondes(longue.prompt_ms / 1000)}`, `${nf(longue.prompt_tokens - (longue.reused || 0))} token 耗时 ${secondes(longue.prompt_ms / 1000)}`),
+                          longue.prompt_tokens ? tr(`${pctFin((longue.reused || 0) / longue.prompt_tokens)} cached`, `${pctFin((longue.reused || 0) / longue.prompt_tokens)} en cache`, `${pctFin((longue.reused || 0) / longue.prompt_tokens)} 缓存`) : null])
       : morceaux([tr("after a message of 256 tokens or more", "après un message de 256\u00a0jetons ou plus")]);
     graphe($("g-lec"), {titre: tr("Reading speed over the last minute", "Vitesse de lecture sur la dernière minute"), series: [{nom: tr("Reading", "Lecture"), c: C.lecture, v: h.prefill_tok_s_mean}], unite: tr("tokens/s", "jetons/s"), plancher: 100});
 
@@ -409,25 +409,25 @@ const Moniteur = (() => {
       $(`tuile-carte${k}`).hidden = !g && k === 1;
       if (!g) { tuile(`carte${k}`, null); $(`ts-carte${k}`).innerHTML = morceaux([tr("no reading", "aucune mesure")]); continue; }
       tuile(`carte${k}`, g.util == null ? null : nf(g.util), "%");
-      $(`ts-carte${k}`).innerHTML = morceaux([g.mem_used != null ? tr(`${go(g.mem_used)} of ${go(g.mem_total, 0)} GB`, `${go(g.mem_used)} sur ${go(g.mem_total, 0)}\u00a0Go`) : null,
-                                               g.temp != null ? tr(`${nf(g.temp)} °C`, `${nf(g.temp)}\u00a0°C`) : null, g.power != null ? tr(`${nf(g.power)} W`, `${nf(g.power)}\u00a0W`) : null]);
+      $(`ts-carte${k}`).innerHTML = morceaux([g.mem_used != null ? tr(`${go(g.mem_used)} of ${go(g.mem_total, 0)} GB`, `${go(g.mem_used)} sur ${go(g.mem_total, 0)}\u00a0Go`, `${go(g.mem_used)} / ${go(g.mem_total, 0)} GB`) : null,
+                                               g.temp != null ? tr(`${nf(g.temp)} °C`, `${nf(g.temp)}\u00a0°C`, `${nf(g.temp)} °C`) : null, g.power != null ? tr(`${nf(g.power)} W`, `${nf(g.power)}\u00a0W`, `${nf(g.power)} W`) : null]);
       const hg = cartesHist.find((x) => x.index === g.index) || cartesHist[k] || {};
-      graphe($(`tg-carte${k}`), {titre: tr(`GPU ${k} load`, `Charge de la carte\u00a0${k}`), series: [{nom: tr("Load", "Charge"), c: C.ecriture, v: hg.util}], max: 100, unite: "%", hauteur: 46, vide: false, mini: true, fmtTic: () => ""});
+      graphe($(`tg-carte${k}`), {titre: tr(`GPU ${k} load`, `Charge de la carte\u00a0${k}`, `GPU ${k} 负载`), series: [{nom: tr("Load", "Charge"), c: C.ecriture, v: hg.util}], max: 100, unite: "%", hauteur: 46, vide: false, mini: true, fmtTic: () => ""});
     }
     tuile("processeur", hw.cpu == null ? null : nf(hw.cpu), "%");
-    $("ts-processeur").innerHTML = morceaux([nomProcesseur(st), st.cores ? tr(`${nf(st.cores)} cores`, `${nf(st.cores)}\u00a0cœurs`) : null, st.threads ? tr(`${nf(st.threads)} threads`, `${nf(st.threads)}\u00a0threads`) : null]);
+    $("ts-processeur").innerHTML = morceaux([nomProcesseur(st), st.cores ? tr(`${nf(st.cores)} cores`, `${nf(st.cores)}\u00a0cœurs`, `${nf(st.cores)} 核`) : null, st.threads ? tr(`${nf(st.threads)} threads`, `${nf(st.threads)}\u00a0threads`, `${nf(st.threads)} 线程`) : null]);
     graphe($("tg-processeur"), {titre: tr("CPU load", "Charge du processeur"), series: [{nom: tr("Load", "Charge"), c: C.ecriture, v: h.cpu}], max: 100, unite: "%", hauteur: 46, vide: false, fmtTic: () => ""});
     const ramPart = hw.ram_total ? hw.ram_used / hw.ram_total : 0;
-    tuile("ram", hw.ram_used == null ? null : go(hw.ram_used), hw.ram_total ? tr(`of ${go(hw.ram_total)} GB`, `sur ${go(hw.ram_total)}\u00a0Go`) : tr("GB", "Go"));
+    tuile("ram", hw.ram_used == null ? null : go(hw.ram_used), hw.ram_total ? tr(`of ${go(hw.ram_total)} GB`, `sur ${go(hw.ram_total)}\u00a0Go`, `/ ${go(hw.ram_total)} GB`) : tr("GB", "Go"));
     const exRam = ((m.experts || {}).tiers || {}).ram;
-    $("ts-ram").innerHTML = morceaux([hw.ram_total ? tr(`${go(hw.ram_total - hw.ram_used)} GB free`, `${go(hw.ram_total - hw.ram_used)}\u00a0Go libres`) : null,
-                                      exRam && exRam.bytes ? tr(`experts ${go(exRam.bytes)} GB`, `experts ${go(exRam.bytes)}\u00a0Go`) : null]);
+    $("ts-ram").innerHTML = morceaux([hw.ram_total ? tr(`${go(hw.ram_total - hw.ram_used)} GB free`, `${go(hw.ram_total - hw.ram_used)}\u00a0Go libres`, `剩余 ${go(hw.ram_total - hw.ram_used)} GB`) : null,
+                                      exRam && exRam.bytes ? tr(`experts ${go(exRam.bytes)} GB`, `experts ${go(exRam.bytes)}\u00a0Go`, `专家 ${go(exRam.bytes)} GB`) : null]);
     const rb = $("tb-ram");
     rb.querySelector(".barre__plein").style.width = `${(Math.min(1, ramPart) * 100).toFixed(1)}%`;
     if (ramPart > 0.92) rb.dataset.ton = "danger"; else delete rb.dataset.ton;
     const dl = hw.disk_read_mb, dw = hw.disk_write_mb;
     tuile("disque", dl == null ? null : dl >= 1000 ? nf(dl / 1024, 2) : nf(dl, dl < 10 ? 1 : 0), dl == null ? "" : dl >= 1000 ? tr("GB/s", "Go/s") : tr("MB/s", "Mo/s"));
-    $("ts-disque").innerHTML = morceaux([dl == null ? tr("no reading", "aucune mesure") : tr("read", "lecture"), dw != null ? tr(`write ${debit(dw)}`, `écriture ${debit(dw)}`) : null]);
+    $("ts-disque").innerHTML = morceaux([dl == null ? tr("no reading", "aucune mesure") : tr("read", "lecture"), dw != null ? tr(`write ${debit(dw)}`, `écriture ${debit(dw)}`, `写入 ${debit(dw)}`) : null]);
     graphe($("tg-disque"), {titre: tr("Disk reads", "Lectures du disque"), series: [{nom: tr("Read", "Lecture"), c: C.lecture, v: h.disk_read_mb}], unite: tr("MB/s", "Mo/s"), hauteur: 46, vide: false, plancher: 1, fmtTic: () => ""});
     // the experts: lookups a second now, and where they were served
     const ex = resumeExperts(m);
@@ -448,16 +448,16 @@ const Moniteur = (() => {
     const frac = ctx ? Math.min(1, utilise / ctx) : 0;
     $("ctx-plein").setAttribute("stroke-dasharray", `${(235.6 * frac).toFixed(1)} 314.2`);
     $("ctx-plein").style.opacity = 235.6 * frac >= 3 ? "1" : "0";
-    $("ctx-pct").textContent = tr(`${frac > 0 && frac < 0.01 ? "< 1" : nf(frac * 100)}%`, `${frac > 0 && frac < 0.01 ? "<\u00a01" : nf(frac * 100)}\u00a0%`);
-    $("ctx-sous").textContent = ctx ? tr(`${kf(utilise)} of ${kf(ctx)} tokens`, `${kf(utilise)} sur ${kf(ctx)}\u00a0jetons`) : "–";
+    $("ctx-pct").textContent = tr(`${frac > 0 && frac < 0.01 ? "< 1" : nf(frac * 100)}%`, `${frac > 0 && frac < 0.01 ? "<\u00a01" : nf(frac * 100)}\u00a0%`, `${frac > 0 && frac < 0.01 ? "< 1" : nf(frac * 100)}%`);
+    $("ctx-sous").textContent = ctx ? tr(`${kf(utilise)} of ${kf(ctx)} tokens`, `${kf(utilise)} sur ${kf(ctx)}\u00a0jetons`, `${kf(utilise)} / ${kf(ctx)} token`) : "–";
     const kv = {int8: tr("8-bit", "8\u00a0bits"), q4_0: tr("4-bit", "4\u00a0bits"), fp16: tr("16-bit", "16\u00a0bits"), f16: tr("16-bit", "16\u00a0bits"), bf16: tr("16-bit", "16\u00a0bits"), "fp8+fp4": tr("8- and 4-bit", "8 et 4\u00a0bits")}[eng.kv] || eng.kv;
     const conv = m.conversation || {};
     faits($("cache-faits"), [
-      [tr("Context size", "Taille du contexte"), ctx ? tr(`${nf(ctx)} tokens`, `${nf(ctx)}\u00a0jetons`) : null],
-      [tr("In use", "Utilisé"), ctx ? tr(`${nf(utilise)} tokens${live.state === "reading" || live.state === "generating" ? "" : dern ? " (last response)" : ""}`, `${nf(utilise)}\u00a0${trN(utilise, "token", "tokens", "jeton", "jetons")}${live.state === "reading" || live.state === "generating" ? "" : dern ? " (réponse finie)" : ""}`) : null],
+      [tr("Context size", "Taille du contexte"), ctx ? tr(`${nf(ctx)} tokens`, `${nf(ctx)}\u00a0jetons`, `${nf(ctx)} token`) : null],
+      [tr("In use", "Utilisé"), ctx ? tr(`${nf(utilise)} tokens${live.state === "reading" || live.state === "generating" ? "" : dern ? " (last response)" : ""}`, `${nf(utilise)}\u00a0${trN(utilise, "token", "tokens", "jeton", "jetons")}${live.state === "reading" || live.state === "generating" ? "" : dern ? " (réponse finie)" : ""}`, `${nf(utilise)} tokens${live.state === "reading" || live.state === "generating" ? "" : dern ? "（上次回复）" : ""}`) : null],
       [tr("Context memory", "Mémoire du contexte"), kv || null],
-      [tr("Kept conversations", "Conversations gardées"), conv.parked != null ? `${nf(conv.parked)}${conv.bytes ? tr(` · ${go(conv.bytes)} GB`, ` · ${go(conv.bytes)}\u00a0Go`) : ""}` : null],
-      [tr("Restored", "Restaurées"), conv.restored != null ? `${nf(conv.restored)}${conv.restored_ms ? tr(` · ${nf(conv.restored_ms, 1)} ms`, ` · ${nf(conv.restored_ms, 1)}\u00a0ms`) : ""}` : null],
+      [tr("Kept conversations", "Conversations gardées"), conv.parked != null ? `${nf(conv.parked)}${conv.bytes ? tr(` · ${go(conv.bytes)} GB`, ` · ${go(conv.bytes)}\u00a0Go`, ` · ${go(conv.bytes)} GB`) : ""}` : null],
+      [tr("Restored", "Restaurées"), conv.restored != null ? `${nf(conv.restored)}${conv.restored_ms ? tr(` · ${nf(conv.restored_ms, 1)} ms`, ` · ${nf(conv.restored_ms, 1)}\u00a0ms`, ` · ${nf(conv.restored_ms, 1)} ms`) : ""}` : null],
       [tr("Evicted", "Évincées"), conv.evictions != null ? nf(conv.evictions) : null],
     ]);
 
@@ -467,19 +467,19 @@ const Moniteur = (() => {
       $("derniere-quand").innerHTML = morceaux([`#${numero(dern.id)}`, quand(dern.time * 1000, true)]);
       const lect = lectureDe(dern), lus = Math.max(0, (dern.prompt_tokens || 0) - (dern.reused || 0));
       faits($("derniere-faits"), [
-        ["Message", tr(`${nf(dern.prompt_tokens)} tokens`, `${nf(dern.prompt_tokens)}\u00a0${trN(dern.prompt_tokens, "token", "tokens", "jeton", "jetons")}`)],
+        [tr("Message", "Message", "消息"), tr(`${nf(dern.prompt_tokens)} tokens`, `${nf(dern.prompt_tokens)}\u00a0${trN(dern.prompt_tokens, "token", "tokens", "jeton", "jetons")}`, `${nf(dern.prompt_tokens)} token`)],
         [tr("Reused from the cache", "Réutilisés depuis le cache"), dern.prompt_tokens ? `${nf(dern.reused || 0)} · ${pctFin((dern.reused || 0) / dern.prompt_tokens)}` : null],
-        [tr("Read", "Lus"), lect != null ? tr(`${nf(lus)} at ${nf(lect)} tokens/s`, `${nf(lus)} à ${nf(lect)}\u00a0jetons/s`) : tr(`${nf(lus)} ${trN(lus, "token", "tokens", "jeton", "jetons")}`, `${nf(lus)}\u00a0${trN(lus, "token", "tokens", "jeton", "jetons")}`)],
-        [tr("First token", "Premier jeton"), dern.ttft_s != null ? tr(`after ${secondes(dern.ttft_s)}`, `après ${secondes(dern.ttft_s)}`) : null],
-        [tr("Written", "Écrits"), `${nf(dern.output_tokens)}${dern.decode_tok_s ? tr(` at ${nf(dern.decode_tok_s, 1)} tokens/s`, ` à ${nf(dern.decode_tok_s, 1)}\u00a0jetons/s`) : ""}`],
-        [tr("Drafts accepted", "Brouillons acceptés"), dern.drafts_offered ? tr(`${nf(dern.drafts_accepted)} of ${nf(dern.drafts_offered)} · ${pct(dern.drafts_accepted / dern.drafts_offered)}`, `${nf(dern.drafts_accepted)} sur ${nf(dern.drafts_offered)} · ${pct(dern.drafts_accepted / dern.drafts_offered)}`) : null],
+        [tr("Read", "Lus"), lect != null ? tr(`${nf(lus)} at ${nf(lect)} tokens/s`, `${nf(lus)} à ${nf(lect)}\u00a0jetons/s`, `${nf(lus)}，速度 ${nf(lect)} token/s`) : tr(`${nf(lus)} ${trN(lus, "token", "tokens", "jeton", "jetons")}`, `${nf(lus)}\u00a0${trN(lus, "token", "tokens", "jeton", "jetons")}`, `${nf(lus)} ${trN(lus, "token", "tokens", "jeton", "jetons")}`)],
+        [tr("First token", "Premier jeton"), dern.ttft_s != null ? tr(`after ${secondes(dern.ttft_s)}`, `après ${secondes(dern.ttft_s)}`, `在 ${secondes(dern.ttft_s)}后`) : null],
+        [tr("Written", "Écrits"), `${nf(dern.output_tokens)}${dern.decode_tok_s ? tr(` at ${nf(dern.decode_tok_s, 1)} tokens/s`, ` à ${nf(dern.decode_tok_s, 1)}\u00a0jetons/s`, ` 速度为 ${nf(dern.decode_tok_s, 1)} tokens/s`) : ""}`],
+        [tr("Drafts accepted", "Brouillons acceptés"), dern.drafts_offered ? tr(`${nf(dern.drafts_accepted)} of ${nf(dern.drafts_offered)} · ${pct(dern.drafts_accepted / dern.drafts_offered)}`, `${nf(dern.drafts_accepted)} sur ${nf(dern.drafts_offered)} · ${pct(dern.drafts_accepted / dern.drafts_offered)}`, `${nf(dern.drafts_accepted)} / ${nf(dern.drafts_offered)} · ${pct(dern.drafts_accepted / dern.drafts_offered)}`) : null],
         [tr("Finish", "Fin"), `<span class="badge ${cls}">${esc(texte)}</span>`],
         [tr("Duration", "Durée"), secondes(dern.duration_s)],
       ]);
       const parts = partsReponse(dern);
       $("repartition").innerHTML = parts ? partsBarre(parts) : "";
       $("repartition-legende").innerHTML = parts ? legende(parts) : `<span class="doux">${tr("No expert counts for this response", "Pas de comptage des experts pour cette réponse")}</span>`;
-      $("derniere-part-note").textContent = dern.ssd_share ? tr(`${pctFin(dern.ssd_share)} read from the SSD`, `${pctFin(dern.ssd_share)} lus sur le SSD`) : "";
+      $("derniere-part-note").textContent = dern.ssd_share ? tr(`${pctFin(dern.ssd_share)} read from the SSD`, `${pctFin(dern.ssd_share)} lus sur le SSD`, `${pctFin(dern.ssd_share)} 从 SSD 读取`) : "";
     } else {
       $("derniere-quand").textContent = "";
       faits($("derniere-faits"), [[tr("Status", "État"), tr("No response yet", "Pas encore de réponse")]]);
@@ -491,15 +491,15 @@ const Moniteur = (() => {
     // records and totals
     const best = m.best || {}, t = m.totals || {};
     const rec = [];
-    if (best.decode) rec.push(`<div class="record">${ic("trophee", "ic ic--p")}<span>${tr("Fastest writing", "Écriture la plus rapide")} <b>${tr(`${nf(best.decode.tok_s, 1)} tokens/s`, `${nf(best.decode.tok_s, 1)}\u00a0jetons/s`)}</b> <span class="doux">${morceauxEnLigne([tr(`${nf(best.decode.output_tokens)} tokens`, `${nf(best.decode.output_tokens)}\u00a0jetons`), `#${numero(best.decode.id)}`, quand(best.decode.time * 1000)])}</span></span></div>`);
-    if (best.prefill) rec.push(`<div class="record">${ic("trophee", "ic ic--p")}<span>${tr("Fastest reading", "Lecture la plus rapide")} <b>${tr(`${nf(best.prefill.tok_s)} tokens/s`, `${nf(best.prefill.tok_s)}\u00a0jetons/s`)}</b> <span class="doux">${morceauxEnLigne([tr(`${nf(best.prefill.read_tokens)} tokens`, `${nf(best.prefill.read_tokens)}\u00a0jetons`), `#${numero(best.prefill.id)}`, quand(best.prefill.time * 1000)])}</span></span></div>`);
+    if (best.decode) rec.push(`<div class="record">${ic("trophee", "ic ic--p")}<span>${tr("Fastest writing", "Écriture la plus rapide")} <b>${tr(`${nf(best.decode.tok_s, 1)} tokens/s`, `${nf(best.decode.tok_s, 1)}\u00a0jetons/s`, `${nf(best.decode.tok_s, 1)} tokens/s`)}</b> <span class="doux">${morceauxEnLigne([tr(`${nf(best.decode.output_tokens)} tokens`, `${nf(best.decode.output_tokens)}\u00a0jetons`, `${nf(best.decode.output_tokens)} tokens`), `#${numero(best.decode.id)}`, quand(best.decode.time * 1000)])}</span></span></div>`);
+    if (best.prefill) rec.push(`<div class="record">${ic("trophee", "ic ic--p")}<span>${tr("Fastest reading", "Lecture la plus rapide")} <b>${tr(`${nf(best.prefill.tok_s)} tokens/s`, `${nf(best.prefill.tok_s)}\u00a0jetons/s`, `${nf(best.prefill.tok_s)} tokens/s`)}</b> <span class="doux">${morceauxEnLigne([tr(`${nf(best.prefill.read_tokens)} tokens`, `${nf(best.prefill.read_tokens)}\u00a0jetons`, `${nf(best.prefill.read_tokens)} tokens`), `#${numero(best.prefill.id)}`, quand(best.prefill.time * 1000)])}</span></span></div>`);
     $("records").innerHTML = rec.join("") || `<div class="record doux">${ic("trophee", "ic ic--p")}<span>${tr("Records appear after a few responses.", "Les records apparaissent après quelques réponses.")}</span></div>`;
     const lus = (t.prompt || 0) - (t.reused || 0);
     // since when: in the card's head (a server up since another day writes a long date, which would wrap a value)
-    $("totaux-depuis").textContent = t.since ? tr(`since ${quand(t.since * 1000)}`, `depuis ${quand(t.since * 1000)}`) : "";
+    $("totaux-depuis").textContent = t.since ? tr(`since ${quand(t.since * 1000)}`, `depuis ${quand(t.since * 1000)}`, `自 ${quand(t.since * 1000)} 起`) : "";
     faits($("totaux-faits"), t.requests ? [
       [tr("Responses", "Réponses"), nf(t.requests)],
-      [tr("Tokens read", "Jetons lus"), `${nf(lus)}${t.prompt_ms > 0 && lus > 0 ? tr(` at ${nf(lus / (t.prompt_ms / 1000))} tokens/s`, ` à ${nf(lus / (t.prompt_ms / 1000))}\u00a0jetons/s`) : ""}`],
+      [tr("Tokens read", "Jetons lus"), `${nf(lus)}${t.prompt_ms > 0 && lus > 0 ? tr(` at ${nf(lus / (t.prompt_ms / 1000))} tokens/s`, ` à ${nf(lus / (t.prompt_ms / 1000))}\u00a0jetons/s`, ` 速度为 ${nf(lus / (t.prompt_ms / 1000))} tokens/s`) : ""}`],
       [tr("Reused from the cache", "Réutilisés depuis le cache"), t.reused ? nf(t.reused) : tr("none", "aucun")],
       [tr("Tokens written", "Jetons écrits"), nf(t.written)],
     ] : [[tr("Responses", "Réponses"), tr("none yet", "aucune pour l'instant")]]);
@@ -521,11 +521,11 @@ const Moniteur = (() => {
   function requetes(m) {
     const live = m.live || {}, req = m.requests || [], t = m.totals || {};
     const q = live.queue || [];
-    $("attente-nombre").textContent = q.length ? tr(`${nf(q.length)} waiting`, `${nf(q.length)} en attente`) : "";
+    $("attente-nombre").textContent = q.length ? tr(`${nf(q.length)} waiting`, `${nf(q.length)} en attente`, `${nf(q.length)} 等待中`) : "";
     $("file-attente").innerHTML = q.length ? `<ul class="file">${q.map((w) => `<li>${morceaux([w.api === "anthropic" ? tr("Anthropic API", "API Anthropic") : tr("OpenAI API", "API OpenAI"),
-      w.model || null, w.prompt_tokens != null ? tr(`${nf(w.prompt_tokens)} tokens`, `${nf(w.prompt_tokens)}\u00a0jetons`) : null, w.waited_s != null ? tr(`waiting for ${secondes(w.waited_s)}`, `en attente depuis ${secondes(w.waited_s)}`) : null])}</li>`).join("")}</ul>`
-      : `<p class="doux vide-ligne">${tr("No request is waiting.", "Aucune requête en attente.")}${(live.slots || {}).total > 1 ? tr(` ${nf(live.slots.total)} slots serve requests side by side.`, ` ${nf(live.slots.total)}\u00a0créneaux servent les requêtes en parallèle.`) : tr(" One slot: a request waits while another runs.", " Un seul créneau\u00a0: une requête attend pendant qu'une autre est en cours.")}</p>`;
-    $("requetes-nombre").textContent = t.requests ? tr(`${nf(Math.min(req.length, 12))} of ${nf(t.requests)} since ${quand(t.since * 1000)}`, `${nf(Math.min(req.length, 12))} sur ${nf(t.requests)} depuis ${quand(t.since * 1000)}`) : "";
+      w.model || null, w.prompt_tokens != null ? tr(`${nf(w.prompt_tokens)} tokens`, `${nf(w.prompt_tokens)}\u00a0jetons`, `${nf(w.prompt_tokens)} token`) : null, w.waited_s != null ? tr(`waiting for ${secondes(w.waited_s)}`, `en attente depuis ${secondes(w.waited_s)}`, `等待 ${secondes(w.waited_s)}`) : null])}</li>`).join("")}</ul>`
+      : `<p class="doux vide-ligne">${tr("No request is waiting.", "Aucune requête en attente.")}${(live.slots || {}).total > 1 ? tr(` ${nf(live.slots.total)} slots serve requests side by side.`, ` ${nf(live.slots.total)}\u00a0créneaux servent les requêtes en parallèle.`, ` ${nf(live.slots.total)} 个槽位并行处理请求。`) : tr(" One slot: a request waits while another runs.", " Un seul créneau\u00a0: une requête attend pendant qu'une autre est en cours.")}</p>`;
+    $("requetes-nombre").textContent = t.requests ? tr(`${nf(Math.min(req.length, 12))} of ${nf(t.requests)} since ${quand(t.since * 1000)}`, `${nf(Math.min(req.length, 12))} sur ${nf(t.requests)} depuis ${quand(t.since * 1000)}`, `${nf(Math.min(req.length, 12))} / ${nf(t.requests)} 自 ${quand(t.since * 1000)}`) : "";
     const corps = $("requetes-corps");
     $("table-requetes").dataset.unCreneau = String(((live.slots || {}).total || 1) <= 1 ? 1 : 0);
     corps.innerHTML = !req.length ? `<tr><td colspan="12" class="doux">${tr("No responses yet", "Pas encore de réponse")}</td></tr>` : req.slice(0, 12).map((r) => {
@@ -544,7 +544,7 @@ const Moniteur = (() => {
       titre: `#${numero(r.id)} · ${quand(r.time * 1000, true)}`,
       parts: [r.reused || 0, Math.max(0, (r.prompt_tokens || 0) - (r.reused || 0)), r.output_tokens || 0],
       extra: [{valeur: secondes(r.duration_s), nom: tr("duration", "durée")}]}));
-    colonnes($("g-jetons"), {titre: tr("Tokens per response", "Jetons par réponse"), items, parts, fmt: (v) => tr(`${nf(v)} ${trN(v, "token", "tokens", "jeton", "jetons")}`, `${nf(v)}\u00a0${trN(v, "token", "tokens", "jeton", "jetons")}`), hauteur: 180, vide: tr("No responses yet", "Pas encore de réponse"),
+    colonnes($("g-jetons"), {titre: tr("Tokens per response", "Jetons par réponse"), items, parts, fmt: (v) => tr(`${nf(v)} ${trN(v, "token", "tokens", "jeton", "jetons")}`, `${nf(v)}\u00a0${trN(v, "token", "tokens", "jeton", "jetons")}`, `${nf(v)} ${trN(v, "token", "tokens", "jeton", "jetons")}`), hauteur: 180, vide: tr("No responses yet", "Pas encore de réponse"),
                               basEtiquette: (it) => it.titre.split(" · ")[0]});
   }
 
@@ -567,7 +567,7 @@ const Moniteur = (() => {
   function dessinerCreneaux(m) {
     const boite = $("creneaux");
     if (!creneaux.rangs) {
-      boite.innerHTML = `<div class="carte vide doux">${creneaux.erreur ? tr(`The slots could not be read: ${esc(creneaux.erreur)}`, `Impossible de lire les créneaux\u00a0: ${esc(creneaux.erreur)}`) : tr("Reading the slots…", "Lecture des créneaux…")}</div>`;
+      boite.innerHTML = `<div class="carte vide doux">${creneaux.erreur ? tr(`The slots could not be read: ${esc(creneaux.erreur)}`, `Impossible de lire les créneaux\u00a0: ${esc(creneaux.erreur)}`, `无法读取槽位：${esc(creneaux.erreur)}`) : tr("Reading the slots…", "Lecture des créneaux…")}</div>`;
       return;
     }
     if (!Array.isArray(creneaux.rangs) || !creneaux.rangs.length) {
@@ -580,7 +580,7 @@ const Moniteur = (() => {
     if (boite.children.length !== n || !boite.querySelector(".creneau")) {
       boite.innerHTML = creneaux.rangs.map((_, i) => `
         <div class="carte creneau" id="cr-${i}">
-          <div class="carte__tete"><span class="carte__titre">${tr(`Slot ${i + 1}`, `Créneau ${i + 1}`)}</span><span class="badge" id="cr-etat-${i}"></span></div>
+          <div class="carte__tete"><span class="carte__titre">${tr(`Slot ${i + 1}`, `Créneau ${i + 1}`, `槽位 ${i + 1}`)}</span><span class="badge" id="cr-etat-${i}"></span></div>
           <div class="vitesse__chiffre"><span class="vitesse__valeur vitesse__valeur--petit" id="cr-v-${i}">–</span><span class="vitesse__unite" id="cr-u-${i}">${tr("tokens/s", "jetons/s")}</span></div>
           <div class="vitesse__sous" id="cr-s-${i}"></div>
           <div class="ligne-barre"><span>${tr("Context used", "Contexte utilisé")}</span><span class="doux" id="cr-ctx-t-${i}"></span></div>
@@ -609,32 +609,32 @@ const Moniteur = (() => {
       if (s.state === "decoding") { chiffre(`cr-v-${i}`, `cr-u-${i}`, nf(s.tok_s, 1)); }
       else if (s.state === "prefill") {
         const p = s.prompt_tokens ? (s.prefill_done || 0) / s.prompt_tokens : null;
-        $(`cr-v-${i}`).textContent = p == null ? tr("Reading", "Lecture") : tr(`${nf(p * 100)}%`, `${nf(p * 100)}\u00a0%`);
+        $(`cr-v-${i}`).textContent = p == null ? tr("Reading", "Lecture") : tr(`${nf(p * 100)}%`, `${nf(p * 100)}\u00a0%`, `${nf(p * 100)}%`);
         $(`cr-u-${i}`).hidden = false;
         $(`cr-u-${i}`).textContent = tr("read", "lus");
       } else { $(`cr-v-${i}`).textContent = tr("Idle", "Au repos"); $(`cr-u-${i}`).hidden = true; }
       if (s.state === "decoding") $(`cr-u-${i}`).textContent = tr("tokens/s", "jetons/s");
       $(`cr-s-${i}`).innerHTML = morceaux(s.is_processing ? [pointDe(s.path), s.api === "anthropic" ? tr("Anthropic API", "API Anthropic") : s.api ? tr("OpenAI API", "API OpenAI") : null,
-        s.started ? tr(`started ${quand(s.started * 1000, true)}`, `début ${quand(s.started * 1000, true)}`) : null] : [tr("figures of its last request", "chiffres de sa dernière requête")]);
+        s.started ? tr(`started ${quand(s.started * 1000, true)}`, `début ${quand(s.started * 1000, true)}`, `开始于 ${quand(s.started * 1000, true)}`) : null] : [tr("figures of its last request", "chiffres de sa dernière requête")]);
       const ctxPart = s.n_ctx ? Math.min(1, (s.ctx_used || 0) / s.n_ctx) : 0;
       $(`cr-ctx-${i}`).querySelector(".barre__plein").style.width = `${(ctxPart * 100).toFixed(1)}%`;
-      $(`cr-ctx-t-${i}`).textContent = s.n_ctx ? tr(`${kf(s.ctx_used || 0)} of ${kf(s.n_ctx)} tokens`, `${kf(s.ctx_used || 0)} sur ${kf(s.n_ctx)}\u00a0jetons`) : "–";
+      $(`cr-ctx-t-${i}`).textContent = s.n_ctx ? tr(`${kf(s.ctx_used || 0)} of ${kf(s.n_ctx)} tokens`, `${kf(s.ctx_used || 0)} sur ${kf(s.n_ctx)}\u00a0jetons`, `已使用 ${kf(s.ctx_used || 0)} / ${kf(s.n_ctx)} 个 token`) : "–";
       faitsLigne($(`cr-f-${i}`), s.is_processing ? [
-        ["Message", tr(`${nf(s.prompt_tokens)} tokens${s.reused ? ` · ${nf(s.reused)} reused` : ""}`, `${nf(s.prompt_tokens)}\u00a0jetons${s.reused ? ` · ${nf(s.reused)} ${trN(s.reused, "reused", "reused", "réutilisé", "réutilisés")}` : ""}`)],
-        [tr("Written", "Écrits"), tr(`${nf(s.generated)}${s.max_tokens ? ` of ${nf(s.max_tokens)} at most` : ""}`, `${nf(s.generated)}${s.max_tokens ? ` sur ${nf(s.max_tokens)} au maximum` : ""}`)],
-        [tr("First token", "Premier jeton"), s.ttft_s != null ? tr(`after ${secondes(s.ttft_s)}`, `après ${secondes(s.ttft_s)}`) : s.state === "prefill" ? tr("after the reading", "après la lecture") : null],
+        [tr("Message", "Message", "消息"), tr(`${nf(s.prompt_tokens)} tokens${s.reused ? ` · ${nf(s.reused)} reused` : ""}`, `${nf(s.prompt_tokens)}\u00a0jetons${s.reused ? ` · ${nf(s.reused)} ${trN(s.reused, "reused", "reused", "réutilisé", "réutilisés")}` : ""}`, `${nf(s.prompt_tokens)} tokens${s.reused ? ` · 复用 ${nf(s.reused)}` : ""}`)],
+        [tr("Written", "Écrits"), tr(`${nf(s.generated)}${s.max_tokens ? ` of ${nf(s.max_tokens)} at most` : ""}`, `${nf(s.generated)}${s.max_tokens ? ` sur ${nf(s.max_tokens)} au maximum` : ""}`, `${nf(s.generated)}${s.max_tokens ? ` / 最多 ${nf(s.max_tokens)}` : ""}`)],
+        [tr("First token", "Premier jeton"), s.ttft_s != null ? tr(`after ${secondes(s.ttft_s)}`, `après ${secondes(s.ttft_s)}`, `${secondes(s.ttft_s)}后`) : s.state === "prefill" ? tr("after the reading", "après la lecture") : null],
       ] : [
-        [tr("Drafts accepted", "Brouillons acceptés"), s.drafts_offered ? tr(`${nf(s.drafts_accepted)} of ${nf(s.drafts_offered)} · ${pct(s.drafts_accepted / s.drafts_offered)}`, `${nf(s.drafts_accepted)} sur ${nf(s.drafts_offered)} · ${pct(s.drafts_accepted / s.drafts_offered)}`) : tr("none", "aucun")],
+        [tr("Drafts accepted", "Brouillons acceptés"), s.drafts_offered ? tr(`${nf(s.drafts_accepted)} of ${nf(s.drafts_offered)} · ${pct(s.drafts_accepted / s.drafts_offered)}`, `${nf(s.drafts_accepted)} sur ${nf(s.drafts_offered)} · ${pct(s.drafts_accepted / s.drafts_offered)}`, `通过 ${nf(s.drafts_accepted)} / ${nf(s.drafts_offered)} · ${pct(s.drafts_accepted / s.drafts_offered)}`) : tr("none", "aucun")],
       ]);
       // acceptance by draft position: the share of drafts kept at position 1, 2, ...
       const acc = s.accept_pos || [];
-      $(`cr-acc-t-${i}`).textContent = s.drafts_offered ? tr(`${pct(s.drafts_accepted / s.drafts_offered)} in all`, `${pct(s.drafts_accepted / s.drafts_offered)} en tout`) : tr("no drafts", "aucun brouillon");
+      $(`cr-acc-t-${i}`).textContent = s.drafts_offered ? tr(`${pct(s.drafts_accepted / s.drafts_offered)} in all`, `${pct(s.drafts_accepted / s.drafts_offered)} en tout`, `总计 ${pct(s.drafts_accepted / s.drafts_offered)}`) : tr("no drafts", "aucun brouillon");
       colonnes($(`cr-acc-${i}`), {titre: tr("Drafts accepted by position", "Brouillons acceptés par position"), parts: [{nom: tr("accepted", "acceptés"), c: C.ecriture}], max: 1, hauteur: 92,
         vide: tr("No drafts in its last request", "Aucun brouillon dans sa dernière requête"),
-        fmt: (v) => pct(v), fmtTic: (v) => tr(`${nf(v * 100)}%`, `${nf(v * 100)}\u00a0%`), basEtiquette: (it, k) => String(k + 1),
-        items: acc.map((v, k) => ({titre: tr(`Draft position ${k + 1}`, `Position ${k + 1} du brouillon`), parts: [v]}))});
+        fmt: (v) => pct(v), fmtTic: (v) => tr(`${nf(v * 100)}%`, `${nf(v * 100)}\u00a0%`, `${nf(v * 100)}%`), basEtiquette: (it, k) => String(k + 1),
+        items: acc.map((v, k) => ({titre: tr(`Draft position ${k + 1}`, `Position ${k + 1} du brouillon`, `草稿位置 ${k + 1}`), parts: [v]}))});
       const dl = (s.accept_hist || []).filter((v) => v != null);
-      $(`cr-dl-t-${i}`).textContent = s.draft_len != null ? tr(`${nf(s.draft_len, 2)} on average`, `${nf(s.draft_len, 2)} en moyenne`) : dl.length ? tr(`${nf(dl.reduce((a, v) => a + v, 0) / dl.length, 2)} on average`, `${nf(dl.reduce((a, v) => a + v, 0) / dl.length, 2)} en moyenne`) : "–";
+      $(`cr-dl-t-${i}`).textContent = s.draft_len != null ? tr(`${nf(s.draft_len, 2)} on average`, `${nf(s.draft_len, 2)} en moyenne`, `平均 ${nf(s.draft_len, 2)}`) : dl.length ? tr(`${nf(dl.reduce((a, v) => a + v, 0) / dl.length, 2)} on average`, `${nf(dl.reduce((a, v) => a + v, 0) / dl.length, 2)} en moyenne`, `平均 ${nf(dl.reduce((a, v) => a + v, 0) / dl.length, 2)}`) : "–";
       graphe($(`cr-dl-${i}`), {titre: tr("Tokens written per verify window, by second", "Jetons écrits par fenêtre de vérification, seconde par seconde"), series: [{nom: tr("Tokens per window", "Jetons par fenêtre"), c: C.ecriture, v: s.accept_hist || []}],
         hauteur: 92, bande: 22, basTexte: 5, plancher: 2, unite: tr("tokens", "jetons")});   // the drafts' columns beside it: 92 px, base 70, labels 87
       const hh = s.hit;
@@ -642,7 +642,7 @@ const Moniteur = (() => {
       $(`cr-ex-${i}`).innerHTML = parts ? partsBarre(parts) : "";
       $(`cr-ex-l-${i}`).innerHTML = parts ? legende(parts) : `<span class="doux">${tr("No expert counts yet", "Pas encore de comptage des experts")}</span>`;
       // a rate only while the slot works (the server keeps its last one 2.5 s after the end: never "Idle" beside 18k/s)
-      $(`cr-ex-t-${i}`).textContent = hh && s.is_processing && hh.lookups_s ? tr(`${parS(hh.lookups_s)} lookups/s`, `${parS(hh.lookups_s)}\u00a0consultations/s`) : hh ? tr("idle", "au repos") : "";
+      $(`cr-ex-t-${i}`).textContent = hh && s.is_processing && hh.lookups_s ? tr(`${parS(hh.lookups_s)} lookups/s`, `${parS(hh.lookups_s)}\u00a0consultations/s`, `${parS(hh.lookups_s)} 次查找/秒`) : hh ? tr("idle", "au repos") : "";
     });
   }
 
@@ -654,7 +654,7 @@ const Moniteur = (() => {
     if (boite.children.length !== gpus.length || !boite.querySelector(".gpu")) {
       boite.innerHTML = gpus.map((g, k) => `
         <div class="carte gpu" id="gp-${k}">
-          <div class="carte__tete"><span class="carte__titre">${tr(`GPU ${esc(g.index)}`, `Carte\u00a0${esc(g.index)}`)}</span><span class="doux petit" id="gp-nom-${k}"></span></div>
+          <div class="carte__tete"><span class="carte__titre">${tr(`GPU ${esc(g.index)}`, `Carte\u00a0${esc(g.index)}`, `GPU ${esc(g.index)}`)}</span><span class="doux petit" id="gp-nom-${k}"></span></div>
           <div class="gpu__chiffres">
             <div class="gpu__chiffre"><span class="tuile__mini">${tr("Load", "Charge")}</span><span class="gpu__valeur" id="gp-util-${k}">–</span></div>
             <div class="gpu__chiffre"><span class="tuile__mini">${tr("Power", "Consommation")}</span><span class="gpu__valeur" id="gp-w-${k}">–</span></div>
@@ -676,24 +676,24 @@ const Moniteur = (() => {
       const nom = ((st.gpus || []).find((x) => x.index === g.index) || {}).name;
       $(`gp-nom-${k}`).textContent = nom || "";
       $(`gp-util-${k}`).innerHTML = g.util == null ? "–" : `${nf(g.util)}<small>%</small>`;
-      $(`gp-w-${k}`).innerHTML = g.power == null ? "–" : `${nf(g.power)}<small>${g.power_limit ? tr(`of ${nf(g.power_limit)} W`, `sur ${nf(g.power_limit)}\u00a0W`) : "W"}</small>`;
+      $(`gp-w-${k}`).innerHTML = g.power == null ? "–" : `${nf(g.power)}<small>${g.power_limit ? tr(`of ${nf(g.power_limit)} W`, `sur ${nf(g.power_limit)}\u00a0W`, `${nf(g.power_limit)} W`) : "W"}</small>`;
       $(`gp-t-${k}`).innerHTML = g.temp == null ? "–" : `${nf(g.temp)}<small>°C</small>`;
       $(`gp-l-${k}`).innerHTML = g.pcie_gen ? `Gen ${nf(g.pcie_gen)}<small>×${nf(g.pcie_width)}${g.pcie_gen_max && g.pcie_gen_max !== g.pcie_gen ? ` · Gen ${nf(g.pcie_gen_max)} max` : ""}</small>` : "–";
       // its memory: the experts it keeps (the engine's own figures), the rest (weights, context, work buffers)
       const tier = k === 0 ? ex.main : k === 1 ? ex.peer : null;
       const used = g.mem_used, total = g.mem_total;
-      $(`gp-mem-t-${k}`).textContent = used != null && total ? tr(`${go(used)} of ${go(total, 0)} GB`, `${go(used)} sur ${go(total, 0)}\u00a0Go`) : "–";
+      $(`gp-mem-t-${k}`).textContent = used != null && total ? tr(`${go(used)} of ${go(total, 0)} GB`, `${go(used)} sur ${go(total, 0)}\u00a0Go`, `已用 ${go(used)} / 总计 ${go(total, 0)} GB`) : "–";
       const parts = used != null && total ? (tier && tier.bytes ? [["Experts", k === 0 ? C.gpu0 : C.gpu1, Math.min(used, tier.bytes) / total],
         [tr("Weights, context and work buffers", "Poids, contexte et tampons de travail"), C.reutilise, Math.max(0, used - tier.bytes) / total]] : [[tr("In use", "Utilisée"), k === 0 ? C.gpu0 : C.gpu1, used / total]]) : [];
       $(`gp-mem-${k}`).innerHTML = partsBarre(parts);
-      $(`gp-mem-l-${k}`).innerHTML = parts.map((p) => `<span class="cle" style="--c:${p[1]}">${esc(p[0])} <b>${tr(`${go(p[2] * total)} GB`, `${go(p[2] * total)}\u00a0Go`)}</b></span>`).join("");
+      $(`gp-mem-l-${k}`).innerHTML = parts.map((p) => `<span class="cle" style="--c:${p[1]}">${esc(p[0])} <b>${tr(`${go(p[2] * total)} GB`, `${go(p[2] * total)}\u00a0Go`, `${go(p[2] * total)} GB`)}</b></span>`).join("");
       const hg = (h.gpus || []).find((x) => x.index === g.index) || {};
-      graphe($(`gp-g-util-${k}`), {titre: tr(`GPU ${g.index} load`, `Charge de la carte\u00a0${g.index}`), series: [{nom: tr("Load", "Charge"), c: C.ecriture, v: hg.util}], max: 100, unite: "%", hauteur: 84});
-      graphe($(`gp-g-w-${k}`), {titre: tr(`GPU ${g.index} power`, `Consommation de la carte\u00a0${g.index}`), series: [{nom: tr("Power", "Consommation"), c: C.ecriture, v: hg.power}], max: g.power_limit || null, plancher: 50, unite: "W", hauteur: 84});
-      graphe($(`gp-g-t-${k}`), {titre: tr(`GPU ${g.index} temperature`, `Température de la carte\u00a0${g.index}`), series: [{nom: tr("Temperature", "Température"), c: C.ecriture, v: hg.temp}], max: 100, unite: "°C", hauteur: 84});
+      graphe($(`gp-g-util-${k}`), {titre: tr(`GPU ${g.index} load`, `Charge de la carte\u00a0${g.index}`, `GPU ${g.index} 负载`), series: [{nom: tr("Load", "Charge"), c: C.ecriture, v: hg.util}], max: 100, unite: "%", hauteur: 84});
+      graphe($(`gp-g-w-${k}`), {titre: tr(`GPU ${g.index} power`, `Consommation de la carte\u00a0${g.index}`, `GPU ${g.index} 功耗`), series: [{nom: tr("Power", "Consommation"), c: C.ecriture, v: hg.power}], max: g.power_limit || null, plancher: 50, unite: "W", hauteur: 84});
+      graphe($(`gp-g-t-${k}`), {titre: tr(`GPU ${g.index} temperature`, `Température de la carte\u00a0${g.index}`, `GPU ${g.index} 温度`), series: [{nom: tr("Temperature", "Température"), c: C.ecriture, v: hg.temp}], max: 100, unite: "°C", hauteur: 84});
       const pcie = [{nom: tr("To the GPU", "Vers la carte"), c: C.lu, v: hg.pcie_rx_mb}, {nom: tr("From the GPU", "Depuis la carte"), c: C.ecrit, v: hg.pcie_tx_mb}];
       $(`gp-pcie-l-${k}`).innerHTML = pcie.map((p) => `<span class="cle cle--trait" style="--c:${p.c}">${esc(p.nom)}</span>`).join("");
-      graphe($(`gp-g-p-${k}`), {titre: tr(`GPU ${g.index} PCIe traffic`, `Trafic PCIe de la carte\u00a0${g.index}`), series: pcie, plancher: 10, unite: tr("MB/s", "Mo/s"), hauteur: 84, aire: false});
+      graphe($(`gp-g-p-${k}`), {titre: tr(`GPU ${g.index} PCIe traffic`, `Trafic PCIe de la carte\u00a0${g.index}`, `GPU ${g.index} PCIe 流量`), series: pcie, plancher: 10, unite: tr("MB/s", "Mo/s"), hauteur: 84, aire: false});
     });
     // the machine: CPU, RAM, disk
     const mach = $("materiel-machine");
@@ -711,27 +711,27 @@ const Moniteur = (() => {
     }
     $("mc-nom").textContent = nomProcesseur(st) || "";
     chiffre("mc-v", "mc-u", hw.cpu == null ? null : nf(hw.cpu));
-    $("mc-s").innerHTML = morceaux([st.cores ? tr(`${nf(st.cores)} cores`, `${nf(st.cores)}\u00a0cœurs`) : null, st.threads ? tr(`${nf(st.threads)} threads`, `${nf(st.threads)}\u00a0threads`) : null]);
+    $("mc-s").innerHTML = morceaux([st.cores ? tr(`${nf(st.cores)} cores`, `${nf(st.cores)}\u00a0cœurs`, `${nf(st.cores)} 核`) : null, st.threads ? tr(`${nf(st.threads)} threads`, `${nf(st.threads)}\u00a0threads`, `${nf(st.threads)} 线程`) : null]);
     graphe($("mc-g"), {titre: tr("CPU load", "Charge du processeur"), series: [{nom: tr("Load", "Charge"), c: C.ecriture, v: h.cpu}], max: 100, unite: "%", hauteur: 84});
     const exRam = ex.ram && ex.ram.bytes ? Math.min(ex.ram.bytes, hw.ram_used || 0) : 0;
     if (hw.ram_total) {
       $("mr-v").textContent = go(hw.ram_used);
       $("mr-u").hidden = false;
-      $("mr-u").textContent = tr(`of ${go(hw.ram_total)} GB in use`, `sur ${go(hw.ram_total)}\u00a0Go utilisés`);
+      $("mr-u").textContent = tr(`of ${go(hw.ram_total)} GB in use`, `sur ${go(hw.ram_total)}\u00a0Go utilisés`, `已用 ${go(hw.ram_total)} GB`);
       const parts = [["Experts", C.ram, exRam / hw.ram_total], [tr("Everything else", "Tout le reste"), C.reutilise, Math.max(0, hw.ram_used - exRam) / hw.ram_total]].filter((p) => p[2] > 0);
       $("mr-b").innerHTML = partsBarre(parts);
-      $("mr-l").innerHTML = parts.map((p) => `<span class="cle" style="--c:${p[1]}">${esc(p[0])} <b>${tr(`${go(p[2] * hw.ram_total)} GB`, `${go(p[2] * hw.ram_total)}\u00a0Go`)}</b></span>`).join("") +
-        `<span class="cle" style="--c:var(--surface-3)">${tr("Free", "Libre")} <b>${tr(`${go(hw.ram_total - hw.ram_used)} GB`, `${go(hw.ram_total - hw.ram_used)}\u00a0Go`)}</b></span>`;
+      $("mr-l").innerHTML = parts.map((p) => `<span class="cle" style="--c:${p[1]}">${esc(p[0])} <b>${tr(`${go(p[2] * hw.ram_total)} GB`, `${go(p[2] * hw.ram_total)}\u00a0Go`, `${go(p[2] * hw.ram_total)} GB`)}</b></span>`).join("") +
+        `<span class="cle" style="--c:var(--surface-3)">${tr("Free", "Libre")} <b>${tr(`${go(hw.ram_total - hw.ram_used)} GB`, `${go(hw.ram_total - hw.ram_used)}\u00a0Go`, `${go(hw.ram_total - hw.ram_used)} GB`)}</b></span>`;
       $("mr-note").textContent = exRam ? tr("experts kept in RAM are pinned", "les experts gardés en RAM y sont verrouillés") : "";
     } else { chiffre("mr-v", "mr-u", null); $("mr-b").innerHTML = ""; $("mr-l").innerHTML = ""; }
     const dl = hw.disk_read_mb, dw = hw.disk_write_mb;
     chiffre("md-v", "md-u", dl == null ? null : dl >= 1000 ? nf(dl / 1024, 2) : nf(dl, dl < 10 ? 1 : 0));
     $("md-u").textContent = dl != null && dl >= 1000 ? tr("GB/s read", "Go/s en lecture") : tr("MB/s read", "Mo/s en lecture");
-    $("md-s").innerHTML = morceaux([dw != null ? tr(`write ${debit(dw)}`, `écriture ${debit(dw)}`) : null]);
+    $("md-s").innerHTML = morceaux([dw != null ? tr(`write ${debit(dw)}`, `écriture ${debit(dw)}`, `写入 ${debit(dw)}`) : null]);
     const disque = [{nom: tr("Read", "Lecture"), c: C.lu, v: h.disk_read_mb}, {nom: tr("Write", "Écriture"), c: C.ecrit, v: h.disk_write_mb}];
     $("md-l").innerHTML = disque.map((p) => `<span class="cle cle--trait" style="--c:${p.c}">${esc(p.nom)}</span>`).join("");
     graphe($("md-g"), {titre: tr("Disk traffic", "Trafic du disque"), series: disque, plancher: 1, unite: tr("MB/s", "Mo/s"), hauteur: 84, aire: false});
-    $("materiel-pied").innerHTML = morceaux([st.driver ? tr(`NVIDIA driver ${st.driver}`, `pilote NVIDIA ${st.driver}`) : null, st.cuda ? `CUDA ${st.cuda}` : null, tr("60 seconds, one reading a second", "60\u00a0secondes, une mesure par seconde")]);
+    $("materiel-pied").innerHTML = morceaux([st.driver ? tr(`NVIDIA driver ${st.driver}`, `pilote NVIDIA ${st.driver}`, `NVIDIA 驱动 ${st.driver}`) : null, st.cuda ? `CUDA ${st.cuda}` : null, tr("60 seconds, one reading a second", "60\u00a0secondes, une mesure par seconde")]);
   }
 
   // ---- Logs (/api/logs, read only while this section is open)
@@ -794,14 +794,14 @@ const Moniteur = (() => {
     const montres = compterJournal();
     if (!montres) {
       if (!vide) vide = el("div", {class: "journal__vide doux"}, boite);
-      vide.textContent = journal.erreur ? tr(`The log could not be read: ${journal.erreur}`, `Impossible de lire le journal\u00a0: ${journal.erreur}`) : journal.filtre === "alertes" ? tr("No warnings or errors.", "Aucun avertissement ni erreur.") : tr("No lines yet.", "Pas encore de ligne.");
+      vide.textContent = journal.erreur ? tr(`The log could not be read: ${journal.erreur}`, `Impossible de lire le journal\u00a0: ${journal.erreur}`, `日志无法读取：${journal.erreur}`) : journal.filtre === "alertes" ? tr("No warnings or errors.", "Aucun avertissement ni erreur.") : tr("No lines yet.", "Pas encore de ligne.");
     } else if (vide) vide.remove();
     if (journal.suivre && ajout > 0) allerEnBas();
   }
   function compterJournal() {
     const alertes = journal.lignes.filter((l) => NIVEAUX[l.lvl]).length;
     const montres = journal.filtre === "alertes" ? alertes : journal.lignes.length;
-    $("journal-nombre").textContent = journal.lignes.length ? `${trN(montres, `${nf(montres)} line`, `${nf(montres)} lines`, `${nf(montres)}\u00a0ligne`, `${nf(montres)}\u00a0lignes`)}${journal.filtre === "tout" && alertes ? ` · ${trN(alertes, `${nf(alertes)} warning or error`, `${nf(alertes)} warnings or errors`, `${nf(alertes)}\u00a0avertissement ou erreur`, `${nf(alertes)}\u00a0avertissements ou erreurs`)}` : ""}` : "";
+    $("journal-nombre").textContent = journal.lignes.length ? `${trN(montres, `${nf(montres)} line`, `${nf(montres)} lines`, `${nf(montres)}\u00a0ligne`, `${nf(montres)}\u00a0lignes`, `${nf(montres)} 行`)}${journal.filtre === "tout" && alertes ? ` · ${trN(alertes, `${nf(alertes)} warning or error`, `${nf(alertes)} warnings or errors`, `${nf(alertes)}\u00a0avertissement ou erreur`, `${nf(alertes)}\u00a0avertissements ou erreurs`, `${nf(alertes)} 条警告或错误`)}` : ""}` : "";
     return montres;
   }
   function allerEnBas() {
@@ -852,16 +852,16 @@ const Moniteur = (() => {
     const couches = ti ? ti.layers : null, parCouche = ti ? ti.per_layer : null;
     const tous = em ? em.total : ti ? ti.layers * ti.per_layer : eng.expert_total;
     $("ex-resume").innerHTML = morceaux([
-      couches && parCouche ? tr(`${nf(couches)} layers × ${nf(parCouche)} experts`, `${nf(couches)}\u00a0couches × ${nf(parCouche)}\u00a0experts`) : null,
-      tous ? tr(`${nf(tous)} experts in all`, `${nf(tous)}\u00a0experts en tout`) : null,
-      eng.expert_slots ? tr(`${nf(eng.expert_slots)} places on GPU 0`, `${nf(eng.expert_slots)}\u00a0places sur la carte\u00a00`) : null]);
+      couches && parCouche ? tr(`${nf(couches)} layers × ${nf(parCouche)} experts`, `${nf(couches)}\u00a0couches × ${nf(parCouche)}\u00a0experts`, `${nf(couches)} 层 × ${nf(parCouche)} 专家`) : null,
+      tous ? tr(`${nf(tous)} experts in all`, `${nf(tous)}\u00a0experts en tout`, `共 ${nf(tous)} 位专家`) : null,
+      eng.expert_slots ? tr(`${nf(eng.expert_slots)} places on GPU 0`, `${nf(eng.expert_slots)}\u00a0places sur la carte\u00a00`, `GPU 0 上的 ${nf(eng.expert_slots)} 个位置`) : null]);
     const actif = ex.total > 0;
     const be = $("ex-etat");
     be.className = `badge ${actif ? "badge--ecriture allume" : "allume"}`;
     // the header's word: "Thinking" while the model thinks (its tokens are written too), "Writing" otherwise
     const pense = (m.live || {}).state === "generating" && (m.live || {}).phase === "thinking";
     const verbe = pense ? tr("Thinking", "Réflexion") : tr("Writing", "Écriture");
-    be.textContent = actif ? tr(`${verbe}: live lookups`, `${verbe}\u00a0: consultations en direct`) : tr("No lookups right now", "Aucune consultation en ce moment");
+    be.textContent = actif ? tr(`${verbe}: live lookups`, `${verbe}\u00a0: consultations en direct`, `${verbe}：实时查找`) : tr("No lookups right now", "Aucune consultation en ce moment");
     // the figures: lookups now, and who served them (now, otherwise the last response)
     const parts = ex.parts || partsReponse(dern);
     const source = ex.parts ? "maintenant" : parts ? "derniere" : null;   // a key; texteSource is what the page writes
@@ -875,10 +875,10 @@ const Moniteur = (() => {
     const nom1 = pcie && source === "derniere" ? tr("Served by GPU 1 or PCIe", "Servi par la carte\u00a01 ou PCIe") : tr("Served by GPU 1", "Servi par la carte\u00a01");
     const nom2 = pcie && source === "maintenant" ? tr("Served from RAM", "Servi depuis la RAM") : tr("Computed by the CPU", "Calculé par le processeur");
     $("ex-kpis").innerHTML =
-      kpi(tr("Lookups", "Consultations"), ex.carte ? (actif ? parS(ex.total) : "0") : "–", ex.carte ? "/s" : "", morceaux([ex.carte ? (actif ? tr(`while ${verbe.toLowerCase()}`, pense ? "pendant la réflexion" : "pendant l'écriture") : tr("they are counted while writing", "comptées pendant l'écriture")) : tr("no map from this engine", "aucune carte de ce moteur")])) +
-      kpi(tr("Served by GPU 0", "Servi par la carte\u00a00"), parts ? pctFin(parts[0][2]) : "–", "", morceaux([texteSource, ex.carte ? tr(`${nf(Math.round(homes[0]))} experts there`, `${nf(Math.round(homes[0]))}\u00a0${trN(Math.round(homes[0]), "expert there", "experts there", "expert présent", "experts présents")}`) : null]), C.gpu0) +
-      kpi(nom1, parts ? pctFin(parts[1][2]) : "–", "", morceaux([texteSource, ex.carte ? tr(`${nf(Math.round(homes[1]))} experts there`, `${nf(Math.round(homes[1]))}\u00a0${trN(Math.round(homes[1]), "expert there", "experts there", "expert présent", "experts présents")}`) : null]), C.gpu1) +
-      kpi(nom2, parts ? pctFin(parts[2][2]) : "–", "", morceaux([texteSource, ex.carte ? tr(`${nf(Math.round(homes[2] + homes[3]))} only in RAM${homes[3] ? " or on the SSD" : ""}`, `${nf(Math.round(homes[2] + homes[3]))} seulement en RAM${homes[3] ? " ou sur le SSD" : ""}`) : null]), C.ram);
+      kpi(tr("Lookups", "Consultations"), ex.carte ? (actif ? parS(ex.total) : "0") : "–", ex.carte ? "/s" : "", morceaux([ex.carte ? (actif ? tr(`while ${verbe.toLowerCase()}`, pense ? "pendant la réflexion" : "pendant l'écriture", `while ${verbe.toLowerCase()}`) : tr("they are counted while writing", "comptées pendant l'écriture")) : tr("no map from this engine", "aucune carte de ce moteur")])) +
+      kpi(tr("Served by GPU 0", "Servi par la carte\u00a00"), parts ? pctFin(parts[0][2]) : "–", "", morceaux([texteSource, ex.carte ? tr(`${nf(Math.round(homes[0]))} experts there`, `${nf(Math.round(homes[0]))}\u00a0${trN(Math.round(homes[0]), "expert there", "experts there", "expert présent", "experts présents")}`, `there are ${nf(Math.round(homes[0]))} experts`) : null]), C.gpu0) +
+      kpi(nom1, parts ? pctFin(parts[1][2]) : "–", "", morceaux([texteSource, ex.carte ? tr(`${nf(Math.round(homes[1]))} experts there`, `${nf(Math.round(homes[1]))}\u00a0${trN(Math.round(homes[1]), "expert there", "experts there", "expert présent", "experts présents")}`, `there are ${nf(Math.round(homes[1]))} experts`) : null]), C.gpu1) +
+      kpi(nom2, parts ? pctFin(parts[2][2]) : "–", "", morceaux([texteSource, ex.carte ? tr(`${nf(Math.round(homes[2] + homes[3]))} only in RAM${homes[3] ? " or on the SSD" : ""}`, `${nf(Math.round(homes[2] + homes[3]))} seulement en RAM${homes[3] ? " ou sur le SSD" : ""}`, `仅在内存中${homes[3] ? " 或 SSD 上" : ""} (${nf(Math.round(homes[2] + homes[3]))})`) : null]), C.ram);
 
     // the map
     carte.m = em ? {em, couches: couches || 1, parCouche: parCouche || em.total} : null;
@@ -936,7 +936,7 @@ const Moniteur = (() => {
       $("ex-note").textContent = carte.mode === "place"
         ? tr("Placement: where each expert is kept now. Hover an expert for its figures.", "Emplacement\u00a0: où chaque expert est gardé maintenant. Survole un expert pour voir ses chiffres.")
         : echantillon
-          ? tr(`${nf((em.tier || []).length)} hexagons for the ${nf(em.total)} experts: each one stands for about ${nf(Math.round(em.total / em.tier.length))} experts in a row. The color says where most of their lookups are served, the brightness how much they were used in the last seconds. Hover one for its figures.`, `${nf((em.tier || []).length)} hexagones pour les ${nf(em.total)}\u00a0experts\u00a0: chacun en représente environ ${nf(Math.round(em.total / em.tier.length))} qui se suivent. La couleur dit d'où viennent leurs réponses, la luminosité leur usage ces dernières secondes. Survole un hexagone pour voir ses chiffres.`)
+          ? tr(`${nf((em.tier || []).length)} hexagons for the ${nf(em.total)} experts: each one stands for about ${nf(Math.round(em.total / em.tier.length))} experts in a row. The color says where most of their lookups are served, the brightness how much they were used in the last seconds. Hover one for its figures.`, `${nf((em.tier || []).length)} hexagones pour les ${nf(em.total)}\u00a0experts\u00a0: chacun en représente environ ${nf(Math.round(em.total / em.tier.length))} qui se suivent. La couleur dit d'où viennent leurs réponses, la luminosité leur usage ces dernières secondes. Survole un hexagone pour voir ses chiffres.`, `${nf((em.tier || []).length)} 个六边形对应 ${nf(em.total)} 个专家：每个六边形代表一行中约 ${nf(Math.round(em.total / em.tier.length))} 个专家。颜色表示其查找请求主要被服务的位置，亮度表示过去几秒内的使用频率。悬停可查看具体数据。`)
           : tr("One hexagon per expert, one block per layer. The color says where it is kept, the brightness how much it was used in the last seconds. Hover an expert for its figures.", "Un hexagone par expert, un bloc par couche. La couleur dit où il est gardé, la luminosité son usage ces dernières secondes. Survole un expert pour voir ses chiffres.");
     }
   }
@@ -1041,7 +1041,7 @@ const Moniteur = (() => {
       cx.fillStyle = k.doux;
       cx.font = `500 11px ${css("--police") || "sans-serif"}`;
       cx.textBaseline = "alphabetic";
-      for (const b of g.blocs) cx.fillText(tr(`Layer ${b.l}`, `Couche ${b.l}`), b.x + 1, b.y + 11);
+      for (const b of g.blocs) cx.fillText(tr(`Layer ${b.l}`, `Couche ${b.l}`, `Layer ${b.l}`), b.x + 1, b.y + 11);
     }
     // the cells, grouped by color: one path per color
     const n = em.tier.length;
@@ -1077,7 +1077,7 @@ const Moniteur = (() => {
     toile.setAttribute("aria-label", tr(`Map of the ${nf(em.total)} experts: ${nf(Math.round(ex.homes[0]))} kept on GPU 0, ${nf(Math.round(ex.homes[1]))} on GPU 1, ` +
       `${nf(Math.round(ex.homes[2]))} only in RAM${ex.homes[3] ? `, ${nf(Math.round(ex.homes[3]))} on the SSD` : ""}. The busiest experts are listed below the map.`,
       `Plan des ${nf(em.total)}\u00a0experts\u00a0: ${nf(Math.round(ex.homes[0]))} gardés sur la carte\u00a00, ${nf(Math.round(ex.homes[1]))} sur la carte\u00a01, ` +
-      `${nf(Math.round(ex.homes[2]))} seulement en RAM${ex.homes[3] ? `, ${nf(Math.round(ex.homes[3]))} sur le SSD` : ""}. Les experts les plus sollicités sont listés sous le plan.`));
+      `${nf(Math.round(ex.homes[2]))} seulement en RAM${ex.homes[3] ? `, ${nf(Math.round(ex.homes[3]))} sur le SSD` : ""}. Les experts les plus sollicités sont listés sous le plan.`, `Map of the ${nf(em.total)} experts: ${nf(Math.round(ex.homes[0]))} kept on GPU 0, ${nf(Math.round(ex.homes[1]))} on GPU 1, ${nf(Math.round(ex.homes[2]))} 仅在内存中${ex.homes[3] ? `, ${nf(Math.round(ex.homes[3]))} on the SSD` : ""}. The busiest experts are listed below the map.`));
   }
   // one hexagon in the current path; `fermer` for a stroke only: fill() closes each shape itself, and closePath in a path
   // of 24,576 hexagons cost Chrome 128 ms a draw (profiled on the Flash-Next's size)
@@ -1105,8 +1105,8 @@ const Moniteur = (() => {
     // in French the place carries its own preposition: "Gardé sur la carte 0", "Gardé en RAM"
     const ou = [tr("GPU 0", "sur la carte\u00a00"), tr("GPU 1", "sur la carte\u00a01"), copiesPcie() ? tr("RAM: the CPU computes it, or GPU 0 copies it over PCIe", "en RAM\u00a0: le processeur le calcule, ou la carte\u00a00 le copie par PCIe") : tr("RAM: the CPU computes it", "en RAM\u00a0: le processeur le calcule"),
                 tr("the SSD: the CPU reads and computes it", "sur le SSD\u00a0: le processeur le lit et le calcule")][h];
-    montrerBulle(e.clientX, e.clientY, tr(`Layer ${l} · expert ${ex}`, `Couche ${l} · expert ${ex}`), [
-      {c: MAISONS[h][1], valeur: tr(`Kept on ${ou}`, `Gardé ${ou}`)},
+    montrerBulle(e.clientX, e.clientY, tr(`Layer ${l} · expert ${ex}`, `Couche ${l} · expert ${ex}`, `Layer ${l} · expert ${ex}`), [
+      {c: MAISONS[h][1], valeur: tr(`Kept on ${ou}`, `Gardé ${ou}`, `Kept on ${ou}`)},
       {valeur: `${nf(em.routed[meilleur] || 0, (em.routed[meilleur] || 0) % 1 ? 1 : 0)}`, nom: tr("lookups a second now", "consultations/s maintenant")},
       {valeur: nf(em.recent[meilleur] || 0, 1), nom: tr("recent lookups (fading)", "consultations récentes (en baisse)")}]);
   }
@@ -1123,21 +1123,21 @@ const Moniteur = (() => {
     // in pieces short enough for one line at phone width: "…, la carte 0 en copie certains par PCIe" in one piece ran past
     // the card at 390 px in French (as "des copies des experts les plus utilisés, échangées pendant l'écriture" did, measured)
     const ramDit = [tr("the CPU computes them", "le processeur les calcule"), ...(+eng.pcie_frac > 0 ? [tr("GPU 0 copies some over PCIe", "la carte\u00a00 en copie certains par PCIe")] : [])];
-    const parCouche = (tier) => (tier.per_layer == null ? null : tr(`${nf(tier.per_layer)} per layer`, `${nf(tier.per_layer)} par couche`));
+    const parCouche = (tier) => (tier.per_layer == null ? null : tr(`${nf(tier.per_layer)} per layer`, `${nf(tier.per_layer)} par couche`, `${nf(tier.per_layer)} per layer`));
     const mots = {experts: (n) => trN(n, "expert", "experts", "expert", "experts"), places: (n) => trN(n, "place", "places", "place", "places")};   // mot: a key
     const ligne = (nom, c, tier, detail, mot = "experts") => `<div class="occ"><div class="occ__tete"><span class="cle" style="--c:${c}">${esc(nom)}</span>` +
-      `<span class="occ__chiffre"><b>${nf(tier.experts)}</b> ${mots[mot](tier.experts)}<span class="doux"> · ${tr(`${go(tier.bytes)} GB`, `${go(tier.bytes)}\u00a0Go`)}</span></span></div>` +
+      `<span class="occ__chiffre"><b>${nf(tier.experts)}</b> ${mots[mot](tier.experts)}<span class="doux"> · ${tr(`${go(tier.bytes)} GB`, `${go(tier.bytes)}\u00a0Go`, `${go(tier.bytes)} GB`)}</span></span></div>` +
       `<div class="barre barre--fine"><div class="barre__plein" style="width:${Math.min(100, (100 * tier.experts) / total).toFixed(1)}%;background:${c}"></div></div>` +
       `<div class="occ__detail doux">${morceaux(detail)}</div></div>`;
     boite.innerHTML =
       // with copies, a place swapped for another expert is free at once and counts again once the copy has arrived
       (ti.pool
-        ? ligne(tr("GPU 0", "Carte\u00a00"), C.gpu0, t.main, [tr("one pool for every layer", "une réserve commune à toutes les couches"), tr("the experts used most first", "les experts les plus utilisés d'abord"), ex.homes[0] ? tr(`${nf(Math.round(ex.homes[0]))} there now`, `${nf(Math.round(ex.homes[0]))} présents maintenant`) : null], "places")
+        ? ligne(tr("GPU 0", "Carte\u00a00"), C.gpu0, t.main, [tr("one pool for every layer", "une réserve commune à toutes les couches"), tr("the experts used most first", "les experts les plus utilisés d'abord"), ex.homes[0] ? tr(`${nf(Math.round(ex.homes[0]))} there now`, `${nf(Math.round(ex.homes[0]))} présents maintenant`, `${nf(Math.round(ex.homes[0]))} 现在在那里`) : null], "places")
         : ligne(tr("GPU 0", "Carte\u00a00"), C.gpu0, t.main, ti.main_copies
-          ? [parCouche(t.main), tr("copies of the experts used most", "des copies des experts les plus utilisés"), tr("swapped while it writes", "échangées pendant l'écriture"), trN(Math.round(ex.homes[0]), `${nf(Math.round(ex.homes[0]))} ready now`, `${nf(Math.round(ex.homes[0]))} ready now`, `${nf(Math.round(ex.homes[0]))} prête maintenant`, `${nf(Math.round(ex.homes[0]))} prêtes maintenant`)]
+          ? [parCouche(t.main), tr("copies of the experts used most", "des copies des experts les plus utilisés"), tr("swapped while it writes", "échangées pendant l'écriture"), trN(Math.round(ex.homes[0]), `${nf(Math.round(ex.homes[0]))} ready now`, `${nf(Math.round(ex.homes[0]))} ready now`, `${nf(Math.round(ex.homes[0]))} prête maintenant`, `${nf(Math.round(ex.homes[0]))} prêtes maintenant`, `${nf(Math.round(ex.homes[0]))} 现在就绪`)]
           : [parCouche(t.main), tr("kept only there", "gardés seulement là")], ti.main_copies ? "places" : "experts")) +
       (t.peer.experts || !ti.pool ? ligne(tr("GPU 1", "Carte\u00a01"), C.gpu1, t.peer, [parCouche(t.peer), tr("it computes them and sends the result over PCIe", "elle les calcule et renvoie le résultat par PCIe")]) : "") +
-      ligne("RAM", C.ram, t.ram, [parCouche(t.ram), ...(ti.main_copies && t.main.experts ? [tr(`${nf(Math.round(ex.homes[2]))} only there`, `${nf(Math.round(ex.homes[2]))} seulement là`)] : []), ...ramDit]) +
+      ligne("RAM", C.ram, t.ram, [parCouche(t.ram), ...(ti.main_copies && t.main.experts ? [tr(`${nf(Math.round(ex.homes[2]))} only there`, `${nf(Math.round(ex.homes[2]))} seulement là`, `${nf(Math.round(ex.homes[2]))} 仅在那里`)] : []), ...ramDit]) +
       (t.file.experts ? ligne("SSD", C.ssd, t.file, [parCouche(t.file), tr("read from the disk when needed", "lus sur le disque au besoin")]) : "");
     $("ex-occ-note").textContent = t.file.experts ? "" : tr("none on the SSD: every expert fits in memory", "aucun sur le SSD\u00a0: tous les experts tiennent en mémoire");
   }
@@ -1167,11 +1167,11 @@ const Moniteur = (() => {
     $("ex-couches-legende").innerHTML = parts.map((p) => `<span class="cle" style="--c:${p.c}">${esc(p.nom)}</span>`).join("");
     $("ex-couches-note").textContent = vivant ? tr("who served its recent lookups", "qui a servi ses consultations récentes") : tr("where its experts are kept (no lookups lately)", "où ses experts sont gardés (pas de consultation récente)");
     if (!boite.classList.contains("colonnes")) { boite.textContent = ""; boite.classList.add("colonnes"); }
-    colonnes(boite, {titre: tr("By layer", "Par couche"), parts, max: 1, hauteur: 170, fmt: (v) => pct(v), fmtTic: (v) => tr(`${nf(v * 100)}%`, `${nf(v * 100)}\u00a0%`),
+    colonnes(boite, {titre: tr("By layer", "Par couche"), parts, max: 1, hauteur: 170, fmt: (v) => pct(v), fmtTic: (v) => tr(`${nf(v * 100)}%`, `${nf(v * 100)}\u00a0%`, `${nf(v * 100)}%`),
       basEtiquette: (it, k) => String(k),
       items: (vivant ? recentes : gardes).map((r, l) => {
         const s = r[0] + r[1] + r[2] || 1;
-        return {titre: tr(`Layer ${l}`, `Couche ${l}`), parts: r.map((v) => v / s)};
+        return {titre: tr(`Layer ${l}`, `Couche ${l}`, `第 ${l} 层`), parts: r.map((v) => v / s)};
       })});
   }
 
@@ -1188,7 +1188,7 @@ const Moniteur = (() => {
       if (top.length < 10) { top.push(i); top.sort((a, b) => plus(b, a)); }
       else if (plus(i, top[9]) > 0) { top[9] = i; top.sort((a, b) => plus(b, a)); }
     }
-    $("ex-top-note").textContent = utilises ? tr(`${nf(Math.min(10, utilises))} of ${nf(utilises)} used lately`, `${nf(Math.min(10, utilises))} sur ${nf(utilises)} ${trN(utilises, "used", "used", "utilisé", "utilisés")} récemment`) : "";
+    $("ex-top-note").textContent = utilises ? tr(`${nf(Math.min(10, utilises))} of ${nf(utilises)} used lately`, `${nf(Math.min(10, utilises))} sur ${nf(utilises)} ${trN(utilises, "used", "used", "utilisé", "utilisés")} récemment`, `最近使用了 ${nf(Math.min(10, utilises))} / ${nf(utilises)}`) : "";
     corps.innerHTML = top.length ? top.map((i) => {
       const [l, e] = paireDe(i), h = Math.max(0, Math.min(3, em.tier[i] | 0));
       return `<tr><td>${nf(l)}</td><td>${nf(e)}</td><td><span class="cle" style="--c:${MAISONS[h][1]}">${esc(MAISONS[h][0])}</span></td>` +
@@ -1203,7 +1203,7 @@ const Moniteur = (() => {
     const cle = [!!em, ti ? ti.layers : 0, ti ? ti.per_layer : 0, ti ? !!ti.pool : false, ti ? ti.tiers.file.experts > 0 : false, pcie].join("/");
     if (boite.dataset.fait === cle) return;     // rewritten when the model (or its tiers) changes, not at each reading
     boite.dataset.fait = cle;
-    const lesCouches = ti ? tr(`each of its ${nf(ti.layers)} layers holds ${nf(ti.per_layer)}`, `chacune de ses ${nf(ti.layers)}\u00a0couches contient ${nf(ti.per_layer)}`) : tr("each of its layers holds many", "chacune de ses couches contient de nombreux");
+    const lesCouches = ti ? tr(`each of its ${nf(ti.layers)} layers holds ${nf(ti.per_layer)}`, `chacune de ses ${nf(ti.layers)}\u00a0couches contient ${nf(ti.per_layer)}`, `其 ${nf(ti.layers)} 层中的每层持有 ${nf(ti.per_layer)}`) : tr("each of its layers holds many", "chacune de ses couches contient de nombreux");
     boite.innerHTML = tr(`
       <p><b>What an expert is.</b> This model is a mixture of experts: ${lesCouches} small networks, the experts.
         For every token, a router picks a few experts in each layer and skips the others, so a token only goes through a small part of the model.</p>
@@ -1224,7 +1224,15 @@ const Moniteur = (() => {
         <i>En direct</i>\u00a0: la couleur dit où l'expert est gardé, sa luminosité son usage ces dernières secondes.
         <i>Emplacement</i>\u00a0: où chaque expert est gardé. <i>Activité</i>\u00a0: à quel point chaque expert est sollicité, où qu'il soit gardé.</p>
       <p><b>Ce qui est compté.</b> Les consultations sont comptées pendant que le modèle écrit\u00a0: dans chaque fenêtre de vérification, chaque expert dont il a besoin compte une fois.
-        La lecture d'un message n'est pas comptée. Les chiffres viennent du moteur lui-même, deux fois par seconde.</p>`);
+        La lecture d'un message n'est pas comptée. Les chiffres viennent du moteur lui-même, deux fois par seconde.</p>`, `
+      <p><b>什么是专家。</b> 此模型为混合专家模型：${lesCouches} 个小网络，即专家。
+        对于每个 token，路由器会在每层挑选少数专家并跳过其余专家，因此 token 只经过模型的一小部分。</p>
+      <p><b>专家存放位置。</b> Lapilli 尽可能将更多专家保留在 GPU 上。GPU 0（主卡）保留使用最频繁的专家，并随文本变化进行切换。GPU 1 计算其保留的专家并将结果通过 PCIe 发回。其余专家保留在 RAM 中，由 CPU 计算，速度要慢得多${pcie ? "，或 GPU 0 通过 PCIe 复制并自行计算" : ""}${ti && ti.tiers.file.experts ? "；SSD 上的专家需先从磁盘读取" : ""}。</p>
+      <p><b>阅读地图。</b> 每个专家对应一个六边形，每层对应一个区块，专家 0 位于其区块的左上角。
+        <i>实时</i>：颜色表示专家存放位置，亮度表示过去几秒内的使用频率。
+        <i>布局</i>：各专家的存放位置。<i>活跃度</i>：各专家无论存放于何处的工作繁忙程度。</p>
+      <p><b>统计内容。</b> 模型写入时统计查找次数：在每个验证窗口中，所需每个专家计一次。
+        读取消息不计入。数据来自引擎本身，每秒两次。</p>`);
     void em;
   }
 

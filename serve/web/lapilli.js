@@ -85,11 +85,11 @@ function jourDe(t) {
 function quand(t, secondes = false) {              // a past moment, with its day when it is not today
   const j = Math.round((debutJour(Date.now()) - debutJour(t)) / 86400000);
   const h = heure(t, secondes);
-  return j <= 0 ? h : j === 1 ? tr(`yesterday ${h}`, `hier ${h}`) : `${new Date(t).toLocaleDateString(LOCALE, {day: "numeric", month: "short"})}, ${h}`;
+  return j <= 0 ? h : j === 1 ? tr(`yesterday ${h}`, `hier ${h}`, `昨天 ${h}`) : `${new Date(t).toLocaleDateString(LOCALE, {day: "numeric", month: "short"})}, ${h}`;
 }
 function ilYa(t) {
   const s = Math.max(0, (Date.now() - t) / 1000);
-  return s < 45 ? tr("just now", "à l'instant") : s < 3600 ? tr(`${nf(Math.max(1, Math.round(s / 60)))} min ago`, `il y a ${nf(Math.max(1, Math.round(s / 60)))}\u00a0min`) : s < 86400 ? tr(`${nf(s / 3600, 0)} h ago`, `il y a ${nf(s / 3600, 0)}\u00a0h`) : quand(t);
+  return s < 45 ? tr("just now", "à l'instant") : s < 3600 ? tr(`${nf(Math.max(1, Math.round(s / 60)))} min ago`, `il y a ${nf(Math.max(1, Math.round(s / 60)))}\u00a0min`, `${nf(Math.max(1, Math.round(s / 60)))} 分钟前`) : s < 86400 ? tr(`${nf(s / 3600, 0)} h ago`, `il y a ${nf(s / 3600, 0)}\u00a0h`, `${nf(s / 3600, 0)} 小时前`) : quand(t);
 }
 
 // ------------------------------------------------------------------ theme and views
@@ -168,7 +168,7 @@ async function refus(r) {
   if (code === "model_busy" || r.status === 409 && /busy/i.test(message)) texte = tr("The model is busy with another request.", "Le modèle est occupé par une autre requête.");
   if (code === "not_thinking") texte = tr("Thinking has already finished.", "La réflexion est déjà terminée.");
   if (code === "unknown_request") texte = tr("The server no longer knows this response.", "Le serveur ne connaît plus cette réponse.");
-  const err = new Error(texte || tr(`The server returned ${r.status}${message ? `: ${sansPoint(message)}` : ""}.`, `Le serveur a répondu ${r.status}${message ? `\u00a0: ${sansPoint(message)}` : ""}.`));
+  const err = new Error(texte || tr(`The server returned ${r.status}${message ? `: ${sansPoint(message)}` : ""}.`, `Le serveur a répondu ${r.status}${message ? `\u00a0: ${sansPoint(message)}` : ""}.`, `服务器返回 ${r.status}${message ? `: ${sansPoint(message)}` : ""}`));
   err.code = code; err.statut = r.status; err.detail = message;
   err.generique = !texte;                         // (v0.16) the sentence is the server's own words (refusLu translates them)
   return err;
@@ -177,7 +177,7 @@ async function refus(r) {
 // (v0.16) a refusal's sentence as refus() made it, with the server's own words in the page's language (SERVEUR_FR) when the
 // sentence is theirs: the reason is translated, not the sentence around it. The English page keeps the sentence as it was
 function refusLu(e) {
-  if (!e || LANGUE !== "fr" || !e.generique || !e.detail) return String((e && e.message) || e);
+  if (!e || LANGUE === "en" || !e.generique || !e.detail) return String((e && e.message) || e);
   return `Le serveur a répondu ${e.statut}\u00a0: ${sansPoint(trServeur(sansPoint(e.detail)))}.`;
 }
 
@@ -288,17 +288,17 @@ async function lireReglagesMoteur() {
 }
 function resumeMoteur(o, capitale = true) {          // what a change was; without its capital letter inside a sentence (« RAM » keeps its own)
   const morceaux = [];
-  if (o.context) morceaux.push(tr(`context ${nf(o.context)}\u00a0tokens`, `contexte de ${nf(o.context)}\u00a0jetons`));
-  if (o.vision) morceaux.push(tr(`image input ${o.vision}`, `lecture des images ${o.vision === "on" ? "activée" : o.vision === "off" ? "désactivée" : o.vision}`));
-  if (o.drafts) morceaux.push(tr(`drafts ${o.drafts}`, `brouillons ${o.drafts === "on" ? "activés" : o.drafts === "off" ? "désactivés" : o.drafts}`));
-  if (o.cache) morceaux.push(tr(`context memory in ${bitsCache(o.cache)}`, `mémoire du contexte en ${bitsCache(o.cache)}`));
-  if (o.steady) morceaux.push(tr(`same text every time ${o.steady}`, `même texte à chaque fois ${o.steady === "on" ? "activé" : "désactivé"}`));
-  if (o.slots) morceaux.push(o.slots === "1" ? tr("one request at a time", "une demande à la fois") : tr(`${nf(+o.slots)} requests at once`, `${nf(+o.slots)} demandes à la fois`));
+  if (o.context) morceaux.push(tr(`context ${nf(o.context)}\u00a0tokens`, `contexte de ${nf(o.context)}\u00a0jetons`, `上下文 ${nf(o.context)} token`));
+  if (o.vision) morceaux.push(tr(`image input ${o.vision}`, `lecture des images ${o.vision === "on" ? "activée" : o.vision === "off" ? "désactivée" : o.vision}`, `图像输入 ${o.vision}`));
+  if (o.drafts) morceaux.push(tr(`drafts ${o.drafts}`, `brouillons ${o.drafts === "on" ? "activés" : o.drafts === "off" ? "désactivés" : o.drafts}`, `草稿模型 ${o.drafts}`));
+  if (o.cache) morceaux.push(tr(`context memory in ${bitsCache(o.cache)}`, `mémoire du contexte en ${bitsCache(o.cache)}`, `上下文内存占用 ${bitsCache(o.cache)}`));
+  if (o.steady) morceaux.push(tr(`same text every time ${o.steady}`, `même texte à chaque fois ${o.steady === "on" ? "activé" : "désactivé"}`, `每次输出相同文本 ${o.steady}`));
+  if (o.slots) morceaux.push(o.slots === "1" ? tr("one request at a time", "une demande à la fois") : tr(`${nf(+o.slots)} requests at once`, `${nf(+o.slots)} demandes à la fois`, `同时处理 ${nf(+o.slots)} 个请求`));
   if (o.table) morceaux.push(o.table === "ram" ? tr("the model's table in RAM", "table du modèle en RAM") : tr("the model's table read from the drive", "table du modèle lue sur le disque"));
   if (o.lora) {                                        // (v0.16) the LoRA adapters: how many, and the other names they give
     const n = (o.lora.adapters || []).length, k = Object.keys(o.lora.names || {}).length;
-    morceaux.push(n ? trN(n, `${n} LoRA adapter`, `${n} LoRA adapters`, `${n} adaptateur LoRA`, `${n} adaptateurs LoRA`) : tr("no LoRA adapter", "aucun adaptateur LoRA"));
-    if (k) morceaux.push(trN(k, `${k} other model name`, `${k} other model names`, `${k} autre nom du modèle`, `${k} autres noms du modèle`));
+    morceaux.push(n ? trN(n, `${n} LoRA adapter`, `${n} LoRA adapters`, `${n} adaptateur LoRA`, `${n} adaptateurs LoRA`, `${n} 个 LoRA 适配器`) : tr("no LoRA adapter", "aucun adaptateur LoRA"));
+    if (k) morceaux.push(trN(k, `${k} other model name`, `${k} other model names`, `${k} autre nom du modèle`, `${k} autres noms du modèle`, `${k} 个其他模型名称`));
   }
   const t = morceaux.join(", ");
   return capitale ? t.charAt(0).toUpperCase() + t.slice(1) : t;
@@ -317,7 +317,7 @@ const CHOIX_MOTEUR = {
   slots: {drapeau: "--max-running", ligne: "m-places-champ", note: "m-places-note",
     dire: () => { const m = PLACES_MESUREES, chacune = nf(Math.round(m.huit / 8));
       return tr(`One at a time, the others wait their turn. Several share the card: each answer is written more slowly, all together faster on most models. On a V100, ${m.modele} writes ${nf(m.deux)} tokens/s in all with 2 at once, ${nf(m.huit)} with 8, so ${chacune} each. Each one more sets some card memory aside at start.`,
-        `Une à la fois, les autres attendent leur tour. À plusieurs, elles se partagent la carte\u00a0: chaque réponse s'écrit plus lentement, toutes ensemble plus vite sur la plupart des modèles. Sur une V100, ${m.modele} écrit ${nf(m.deux)}\u00a0jetons/s en tout à 2 à la fois, ${nf(m.huit)} à 8, soit ${chacune} chacune. Chaque demande de plus garde un peu de mémoire de la carte dès le démarrage.`); }},
+        `Une à la fois, les autres attendent leur tour. À plusieurs, elles se partagent la carte\u00a0: chaque réponse s'écrit plus lentement, toutes ensemble plus vite sur la plupart des modèles. Sur une V100, ${m.modele} écrit ${nf(m.deux)}\u00a0jetons/s en tout à 2 à la fois, ${nf(m.huit)} à 8, soit ${chacune} chacune. Chaque demande de plus garde un peu de mémoire de la carte dès le démarrage.`, `一次只处理一个，其他请求排队等待。多个请求共享显卡：每个回答生成得更慢，但多数模型下整体速度更快。在 V100 上，${m.modele} 同时处理 2 个请求时总吞吐量为 ${nf(m.deux)} token/s，同时处理 8 个时为 ${nf(m.huit)} token/s，因此每个请求为 ${chacune} token/s。每个额外请求会在开始时预留部分显卡内存。`); }},
   cache: {drapeau: "--kv", ligne: "m-cache-champ", note: "m-cache-note",
     dire: () => tr("In 8-bit it takes a little over half the room on the card: the context can be twice as long. Prompts are read as fast; writing is up to 8% slower, and the answers are almost as exact (measured on a V100).",
       "En 8\u00a0bits, elle prend un peu plus de la moitié de la place sur la carte\u00a0: le contexte peut être deux fois plus long. La lecture est aussi rapide\u00a0; l'écriture est jusqu'à 8\u00a0% plus lente, et les réponses sont presque aussi exactes (mesuré sur une V100).")},
@@ -329,10 +329,10 @@ const CHOIX_MOTEUR = {
     dire: (c) => {
       const l = ramLibre(), n = nf(Math.round(c.gib || 0)), assez = CHOIX_MOTEUR.table.peut(c) || c.value === "ram";
       return tr("The model looks tokens up in a table of its file. In RAM, long prompts are read faster when the drive is slow. ", "Le modèle cherche chaque jeton dans une table de son fichier. En RAM, les longs messages se lisent plus vite quand le disque est lent. ") +
-        (l == null ? tr(`It takes up to ${n}\u00a0GB.`, `Elle y prend jusqu'à ${n}\u00a0Go.`)
-          : assez ? tr(`It takes up to ${n}\u00a0GB (${nf(Math.round(l))}\u00a0GB free).`, `Elle y prend jusqu'à ${n}\u00a0Go (${nf(Math.round(l))}\u00a0Go libres).`)
+        (l == null ? tr(`It takes up to ${n}\u00a0GB.`, `Elle y prend jusqu'à ${n}\u00a0Go.`, `最多占用 ${n}\u00a0GB。`)
+          : assez ? tr(`It takes up to ${n}\u00a0GB (${nf(Math.round(l))}\u00a0GB free).`, `Elle y prend jusqu'à ${n}\u00a0Go (${nf(Math.round(l))}\u00a0Go libres).`, `最多占用 ${n}\u00a0GB（剩余 ${nf(Math.round(l))}\u00a0GB 可用）。`)
           : trN(Math.round(l), `It takes up to ${n}\u00a0GB, and ${nf(Math.round(l))}\u00a0GB is free: not enough.`, `It takes up to ${n}\u00a0GB, and ${nf(Math.round(l))}\u00a0GB are free: not enough.`,
-                `Elle y prend jusqu'à ${n}\u00a0Go, et il en reste ${nf(Math.round(l))}\u00a0: pas assez.`, `Elle y prend jusqu'à ${n}\u00a0Go, et il en reste ${nf(Math.round(l))}\u00a0: pas assez.`));
+                `Elle y prend jusqu'à ${n}\u00a0Go, et il en reste ${nf(Math.round(l))}\u00a0: pas assez.`, `Elle y prend jusqu'à ${n}\u00a0Go, et il en reste ${nf(Math.round(l))}\u00a0: pas assez.`, `最多占用 ${n}\u00a0GB，当前空闲 ${nf(Math.round(l))}\u00a0GB：空间不足。`));
     }},
 };
 // (v0.16) the choices shown as a radio group (the others are switches), and the group of each
@@ -401,7 +401,7 @@ function nomCourt(n, max = 30) {
 }
 function texteFichier(f) {                             // a file of the folder as the list shows it
   if (f.refused) return sansLora(trServeur(f.refused));   // (v0.16) in French too (SERVEUR_FR)
-  return f.kind === "peft" ? tr(`${nomCourt(f.file)} (PEFT folder)`, `${nomCourt(f.file)} (dossier PEFT)`) : nomCourt(f.file);
+  return f.kind === "peft" ? tr(`${nomCourt(f.file)} (PEFT folder)`, `${nomCourt(f.file)} (dossier PEFT)`, `${nomCourt(f.file)}（PEFT 文件夹）`) : nomCourt(f.file);
 }
 function infosAdaptateur(a, L, m) {                    // what is known of an adapter of the list: its size and rank, served or not
   const b = loraVoulu(L);                              // "The model alone": every scale for everyone is 0, the names give theirs
@@ -410,7 +410,7 @@ function infosAdaptateur(a, L, m) {                    // what is known of an ad
   const f = loraFichiers(L).find((x) => x.file === a.file && !x.refused);
   const mo = sert && sert.vram_mib != null ? sert.vram_mib : f ? f.mib : null, rang = sert && sert.rank != null ? sert.rank : f ? f.rank : null;
   // "applied at the next start" only for a file the folder offers: one gone or refused is not (the left-out line says why)
-  return [mo != null ? tr(`${nf(mo)}\u00a0MB`, `${nf(mo)}\u00a0Mo`) : null, rang != null ? tr(`rank\u00a0${nf(rang)}`, `rang\u00a0${nf(rang)}`) : null,
+  return [mo != null ? tr(`${nf(mo)}\u00a0MB`, `${nf(mo)}\u00a0Mo`, `${nf(mo)}\u00a0MB`) : null, rang != null ? tr(`rank\u00a0${nf(rang)}`, `rang\u00a0${nf(rang)}`, `秩\u00a0${nf(rang)}`) : null,
           sert && m.loaded ? tr("serving", "en service") : f ? tr("applied at the next start", "appliqué au prochain départ") : null].filter((x) => x != null);
 }
 // the rows of the adapters, then those of the other names: rebuilt when their shape changes (a row more or less, the folder's files,
@@ -421,7 +421,7 @@ function dessinerLora(L, occupe) {
   if (L.available !== true) {                           // a model that takes none, or not known yet: one line, no fields
     d.hidden = true;
     ligne.hidden = false;
-    ligne.textContent = L.available === false ? tr(`LoRA adapters: ${sansPoint(pourquoiPasLora(L.why_not))}.`, `Adaptateurs LoRA\u00a0: ${sansPoint(pourquoiPasLora(L.why_not))}.`)
+    ligne.textContent = L.available === false ? tr(`LoRA adapters: ${sansPoint(pourquoiPasLora(L.why_not))}.`, `Adaptateurs LoRA\u00a0: ${sansPoint(pourquoiPasLora(L.why_not))}.`, `LoRA 适配器：${sansPoint(pourquoiPasLora(L.why_not))}。`)
       : tr("LoRA adapters: known once the model has loaded.", "Adaptateurs LoRA\u00a0: connus une fois le modèle chargé.");
     return;
   }
@@ -439,9 +439,9 @@ function dessinerLora(L, occupe) {
   dossier.hidden = fixe;
   const chemin = `<span class="lora__chemin">${esc(L.folder || "")}</span>`;
   dossier.innerHTML = offerts.length
-    ? tr(`From the folder ${chemin}: a GGUF file, or a PEFT folder.`, `Depuis le dossier ${chemin}\u00a0: un fichier GGUF, ou un dossier PEFT.`)
+    ? tr(`From the folder ${chemin}: a GGUF file, or a PEFT folder.`, `Depuis le dossier ${chemin}\u00a0: un fichier GGUF, ou un dossier PEFT.`, `来自文件夹 ${chemin}：一个 GGUF 文件或一个 PEFT 文件夹。`)
     : tr(`No adapter in ${chemin} yet: put a GGUF file or a PEFT folder there, then close About and open it again.`,
-         `Aucun adaptateur dans ${chemin} pour l'instant\u00a0: mets-y un fichier GGUF ou un dossier PEFT, puis ferme «\u00a0À propos\u00a0» et rouvre-le.`);
+         `Aucun adaptateur dans ${chemin} pour l'instant\u00a0: mets-y un fichier GGUF ou un dossier PEFT, puis ferme «\u00a0À propos\u00a0» et rouvre-le.`, `${chemin} 中尚未有适配器：请放入 GGUF 文件或 PEFT 文件夹，然后关闭“关于”窗口并重新打开。`);
   const verrou = $("m-lora-verrou");
   verrou.hidden = !fixe;
   if (fixe) {
@@ -483,8 +483,8 @@ function dessinerLora(L, occupe) {
     ri.hidden = !infos.length;
     const l = laisses.find((x) => x.name === a.name), p = r.querySelector(".lora__laisse"), pris = doubles.includes(a.name);
     p.hidden = !l && !pris;
-    p.textContent = pris ? tr(`Two adapters are named ${a.name}: give each its own.`, `Deux adaptateurs s'appellent ${a.name}\u00a0: donne à chacun le sien.`)
-      : l ? tr(`Left out at the last start: ${sansPoint(l.why)}.`, `Laissé de côté au dernier départ\u00a0: ${sansPoint(trServeur(sansPoint(l.why)))}.`) : "";
+    p.textContent = pris ? tr(`Two adapters are named ${a.name}: give each its own.`, `Deux adaptateurs s'appellent ${a.name}\u00a0: donne à chacun le sien.`, `两个适配器都名为 ${a.name}：请为它们分别指定不同的名称。`)
+      : l ? tr(`Left out at the last start: ${sansPoint(l.why)}.`, `Laissé de côté au dernier départ\u00a0: ${sansPoint(trServeur(sansPoint(l.why)))}.`, `上次启动时被排除：${sansPoint(l.why)}。`) : "";
   });
   $("m-lora-plus-ligne").hidden = fixe;
   $("m-lora-plus").disabled = gele || b.adapters.length >= 8 || !offerts.length;
@@ -526,7 +526,7 @@ function dessinerLora(L, occupe) {
     if (document.activeElement !== alias) alias.value = n.name;
     const l = laisses.find((x) => x.name === n.name), pl = r.querySelector(".lora__laisse");
     pl.hidden = !l;
-    pl.textContent = l ? tr(`Left out at the last start: ${sansPoint(l.why)}.`, `Laissé de côté au dernier départ\u00a0: ${sansPoint(trServeur(sansPoint(l.why)))}.`) : "";
+    pl.textContent = l ? tr(`Left out at the last start: ${sansPoint(l.why)}.`, `Laissé de côté au dernier départ\u00a0: ${sansPoint(trServeur(sansPoint(l.why)))}.`, `上次启动时被排除：${sansPoint(l.why)}。`) : "";
     [...r.querySelectorAll(".lora__paire")].forEach((pr) => {
       const x = n.mix[+pr.dataset.j];
       pr.querySelector(".lora__paire-adaptateur").value = x.adapter;
@@ -538,15 +538,15 @@ function dessinerLora(L, occupe) {
   // what serves now: the server's words (the engine's rank and size), the names, the VRAM set aside; what the last start left out
   const sert = $("m-lora-sert"), ads = serving.adapters || [], nomsS = serving.names || [];
   const morceauxS = ads.map((a, i) => {
-    const quoi = a.from === "api" ? tr(`${a.name}, added through the API until the server stops`, `${a.name}, ajouté par l'API jusqu'à l'arrêt du serveur`)
-      : a.rank != null && a.vram_mib != null ? tr(`${a.name} (rank\u00a0${nf(a.rank)}, ${nf(a.vram_mib)}\u00a0MB)`, `${a.name} (rang\u00a0${nf(a.rank)}, ${nf(a.vram_mib)}\u00a0Mo)`) : a.name;
-    return i === 0 ? tr(`Serving: ${quoi}`, `En service\u00a0: ${quoi}`) : quoi;
+    const quoi = a.from === "api" ? tr(`${a.name}, added through the API until the server stops`, `${a.name}, ajouté par l'API jusqu'à l'arrêt du serveur`, `${a.name}，通过 API 添加，直到服务器停止`)
+      : a.rank != null && a.vram_mib != null ? tr(`${a.name} (rank\u00a0${nf(a.rank)}, ${nf(a.vram_mib)}\u00a0MB)`, `${a.name} (rang\u00a0${nf(a.rank)}, ${nf(a.vram_mib)}\u00a0Mo)`, `${a.name} (排名\u00a0${nf(a.rank)}, ${nf(a.vram_mib)}\u00a0MB)`) : a.name;
+    return i === 0 ? tr(`Serving: ${quoi}`, `En service\u00a0: ${quoi}`, `正在服务：${quoi}`) : quoi;
   });
   // (v0.16) the words agree with their count (trN: French 0 and 1 singular): "1 Mo de VRAM réservé", and "name:" for one name
   const listeNoms = nomsS.map((n) => n.name).join(", "), mo = serving.set_aside_mib;
-  if (nomsS.length) morceauxS.push(trN(nomsS.length, `name: ${listeNoms}`, `names: ${listeNoms}`, `nom\u00a0: ${listeNoms}`, `noms\u00a0: ${listeNoms}`));
+  if (nomsS.length) morceauxS.push(trN(nomsS.length, `name: ${listeNoms}`, `names: ${listeNoms}`, `nom\u00a0: ${listeNoms}`, `noms\u00a0: ${listeNoms}`, `名称：${listeNoms}`));
   if (ads.length && mo) morceauxS.push(trN(mo, `${nf(mo)}\u00a0MB of VRAM set aside for adapters`, `${nf(mo)}\u00a0MB of VRAM set aside for adapters`,
-                                         `${nf(mo)}\u00a0Mo de VRAM réservé aux adaptateurs`, `${nf(mo)}\u00a0Mo de VRAM réservés aux adaptateurs`));
+                                         `${nf(mo)}\u00a0Mo de VRAM réservé aux adaptateurs`, `${nf(mo)}\u00a0Mo de VRAM réservés aux adaptateurs`, `为适配器预留了${nf(mo)}\u00a0MB的显存`));
   sert.hidden = !(ads.length && m.loaded);
   if (!sert.hidden) sert.innerHTML = morceauxS.filter(Boolean).map((x) => `<span class="morceau morceau--long">${esc(x)}</span>`).join("");
 }
@@ -685,7 +685,7 @@ function dessinerReglagesMoteur() {
     sel.replaceChildren(...choix.map((n) => {
       const o = document.createElement("option");
       o.value = String(n);
-      o.textContent = tr(`${nf(n)} tokens${n === c.default ? " (default)" : ""}`, `${nf(n)}\u00a0jetons${n === c.default ? " (par défaut)" : ""}`);
+      o.textContent = tr(`${nf(n)} tokens${n === c.default ? " (default)" : ""}`, `${nf(n)}\u00a0jetons${n === c.default ? " (par défaut)" : ""}`, `${nf(n)} token${n === c.default ? "（默认）" : ""}`);
       return o;
     }));
     sel.dataset.cle = cle;
@@ -693,21 +693,21 @@ function dessinerReglagesMoteur() {
   sel.value = String(voulu.context || "");
   const parLigne = c.source === "command line" || c.source === "slots";
   sel.disabled = parLigne || occupeM;
-  $("o-m-contexte").textContent = c.serving && c.serving !== c.value ? tr(`serving ${nf(c.serving)}`, `en service\u00a0: ${nf(c.serving)}`) : "";
+  $("o-m-contexte").textContent = c.serving && c.serving !== c.value ? tr(`serving ${nf(c.serving)}`, `en service\u00a0: ${nf(c.serving)}`, `正在服务 ${nf(c.serving)}`) : "";
   if (c.source === "command line") phraseDrapeaux($("m-contexte-note"), tr("Set on the server's command line (", "Ce réglage vient de la ligne de commande du serveur ("), "--max-context", tr("): change it there.", ")\u00a0: change-le là-bas."));
   else if (c.source === "slots") phraseDrapeaux($("m-contexte-note"), tr("Several slots each hold the whole context (", "Plusieurs créneaux tiennent chacun tout le contexte ("), "--no-kv-pool", tr("): set ", ")\u00a0: règle "), "--max-context", tr(" on the command line.", " sur la ligne de commande."));
-  else $("m-contexte-note").textContent = tr(`${c.model_max ? `The model reads up to ${nf(c.model_max)}\u00a0tokens. ` : ""}A longer context sets more memory aside when the engine starts.`, `${c.model_max ? `Le modèle lit jusqu'à ${nf(c.model_max)}\u00a0jetons. ` : ""}Un contexte plus long réserve plus de mémoire au démarrage du moteur.`);
+  else $("m-contexte-note").textContent = tr(`${c.model_max ? `The model reads up to ${nf(c.model_max)}\u00a0tokens. ` : ""}A longer context sets more memory aside when the engine starts.`, `${c.model_max ? `Le modèle lit jusqu'à ${nf(c.model_max)}\u00a0jetons. ` : ""}Un contexte plus long réserve plus de mémoire au démarrage du moteur.`, `${c.model_max ? `模型最多读取 ${nf(c.model_max)}\u00a0token。` : ""}较长的上下文会在引擎启动时预留更多内存。`);
   const bv = $("m-vision");
   bv.setAttribute("aria-checked", String(voulu.vision === "on"));
   bv.disabled = !v.available || v.source === "command line" || occupeM;
   // what is served now (the switch shows the choice, "Not applied yet." the difference); the encoder's size from the engine
   if (mesures && mesures.live && mesures.live.state !== "loading") hvConnu = +(mesures.engine || {}).host_vision_bytes || 0;
   const hv = hvConnu;                              // the last known while the engine loads (its facts are gone meanwhile)
-  const encodeur = tr(`the encoder waits in RAM${hv ? ` (${go(hv)}\u00a0GB)` : ""} and uses a card only while it reads an image.`, `l'encodeur attend en RAM${hv ? ` (${go(hv)}\u00a0Go)` : ""} et n'utilise une carte que pendant qu'il lit une image.`);
+  const encodeur = tr(`the encoder waits in RAM${hv ? ` (${go(hv)}\u00a0GB)` : ""} and uses a card only while it reads an image.`, `l'encodeur attend en RAM${hv ? ` (${go(hv)}\u00a0Go)` : ""} et n'utilise une carte que pendant qu'il lit une image.`, `编码器在 RAM 中等待${hv ? `（${go(hv)}\u00a0GB）` : ""}，仅在读取图像时使用显卡。`);
   if (!v.available) $("m-vision-note").textContent = tr("This model file carries no image encoder.", "Ce fichier de modèle n'a pas d'encodeur d'images.");
   else if (v.source === "command line") phraseDrapeaux($("m-vision-note"), tr("Set on the server's command line (", "Ce réglage vient de la ligne de commande du serveur ("), "--vision", tr("): change it there.", ")\u00a0: change-le là-bas."));
-  else $("m-vision-note").textContent = v.value === "on" ? tr(`Images can be attached in the chat: ${encodeur}`, `Tu peux joindre des images dans la discussion\u00a0: ${encodeur}`)
-    : tr(`Images cannot be attached in the chat. Turned on, ${encodeur}`, `Tu ne peux pas joindre d'images dans la discussion. Une fois la lecture des images activée, ${encodeur}`);
+  else $("m-vision-note").textContent = v.value === "on" ? tr(`Images can be attached in the chat: ${encodeur}`, `Tu peux joindre des images dans la discussion\u00a0: ${encodeur}`, `可以在聊天中附加图像：${encodeur}`)
+    : tr(`Images cannot be attached in the chat. Turned on, ${encodeur}`, `Tu ne peux pas joindre d'images dans la discussion. Une fois la lecture des images activée, ${encodeur}`, `无法在聊天中附加图像。开启后，${encodeur}`);
   // (v0.13) the drafts: rule "C", the same answers with or without them; off writes one token at a time
   const bb = $("m-brouillon");
   const brouillonLibre = !!b.available && b.source !== "command line";
@@ -717,7 +717,7 @@ function dessinerReglagesMoteur() {
   else if (b.source === "command line") phraseDrapeaux($("m-brouillon-note"), tr("Set on the server's command line or in its config file (", "Ce réglage vient de la ligne de commande ou du fichier de config du serveur ("), "--spec", tr("): change it there.", ")\u00a0: change-le là-bas."));
   else $("m-brouillon-note").textContent = b.value === "on"
     ? tr(`The model drafts several tokens at a time${b.window ? ` (up to ${nf(b.window)})` : ""} and keeps the ones it would have written: the answers are the same as without, only faster.`,
-         `Le modèle prépare plusieurs jetons à la fois${b.window ? ` (jusqu'à ${nf(b.window)})` : ""} et garde ceux qu'il aurait écrits\u00a0: les réponses sont les mêmes que sans, seulement plus rapides.`)
+         `Le modèle prépare plusieurs jetons à la fois${b.window ? ` (jusqu'à ${nf(b.window)})` : ""} et garde ceux qu'il aurait écrits\u00a0: les réponses sont les mêmes que sans, seulement plus rapides.`, `模型每次草稿生成多个 token${b.window ? `（最多 ${nf(b.window)} 个）` : ""}，并保留本应写入的那些：答案与无草稿时相同，只是更快。`)
     : tr("The model writes one token at a time: the same answers, written more slowly.", "Le modèle écrit un jeton à la fois\u00a0: les mêmes réponses, écrites plus lentement.");
   let autre = false;                                   // (v0.14) a choice among those only some models have
   for (const [k, q] of Object.entries(CHOIX_MOTEUR)) {
@@ -759,21 +759,21 @@ function dessinerReglagesMoteur() {
   // the state line: a reading problem, the change in progress, its result (closable), a refusal, or a choice not applied yet
   const marque = `${st.status}:${st.at || 0}`;
   let texte = "", fermable = false;
-  if (lectureMoteur) texte = tr(`Cannot read the engine settings: ${lectureMoteur}. Trying again…`, `Impossible de lire les réglages du moteur\u00a0: ${lectureMoteur}. Nouvel essai…`);
+  if (lectureMoteur) texte = tr(`Cannot read the engine settings: ${lectureMoteur}. Trying again…`, `Impossible de lire les réglages du moteur\u00a0: ${lectureMoteur}. Nouvel essai…`, `无法读取引擎设置：${lectureMoteur}。正在重试…`);
   // (v0.16) waiting only while the server says a response holds the change; with none to wait for, the restart starts now: its phrase.
   // "Waiting for the current response to finish…" showed at rest too, from the Apply to the restart (seen through the real window)
   else if (st.status === "pending" && st.waiting_for === "response") texte = tr("Waiting for the current response to finish…", "En attente de la fin de la réponse en cours…");
   else if (st.status === "pending" || st.status === "applying") {
     const l = mesures && mesures.live;
     const pct = l && l.state === "loading" && l.load && l.load.percent != null ? l.load.percent : null;
-    texte = tr(`Restarting the engine…${pct != null ? ` ${nf(pct)}%` : ""}`, `Relance du moteur…${pct != null ? ` ${nf(pct)}\u00a0%` : ""}`);
+    texte = tr(`Restarting the engine…${pct != null ? ` ${nf(pct)}%` : ""}`, `Relance du moteur…${pct != null ? ` ${nf(pct)}\u00a0%` : ""}`, `正在重启引擎…${pct != null ? ` ${nf(pct)}%` : ""}`);
   } else if (refusMoteur) {
     texte = refusMoteur; fermable = true;
   } else if (marque === resultatMoteur && marque !== resultatFerme) {
     fermable = true;
-    if (st.status === "ok") texte = tr(`Applied: ${resumeMoteur(st, false)}${st.note ? `, but ${sansPoint(st.note)}` : ""}.`, `Appliqué\u00a0: ${resumeMoteur(st, false)}${st.note ? `, mais ${sansPoint(trServeur(sansPoint(st.note)))}` : ""}.`);
-    else texte = tr(`Not applied: ${sansPoint(st.error) || "the engine did not start"}. `, `Non appliqué\u00a0: ${sansPoint(trServeur(sansPoint(st.error))) || "le moteur n'a pas démarré"}. `) + (st.restored === false
-      ? tr(`The previous settings did not start either: ${sansPoint(st.restore_error) || "no reason given"}.`, `Les réglages d'avant n'ont pas démarré non plus\u00a0: ${sansPoint(trServeur(sansPoint(st.restore_error))) || "aucune raison donnée"}.`)
+    if (st.status === "ok") texte = tr(`Applied: ${resumeMoteur(st, false)}${st.note ? `, but ${sansPoint(st.note)}` : ""}.`, `Appliqué\u00a0: ${resumeMoteur(st, false)}${st.note ? `, mais ${sansPoint(trServeur(sansPoint(st.note)))}` : ""}.`, `已应用：${resumeMoteur(st, false)}${st.note ? `，但${sansPoint(st.note)}` : ""}。`);
+    else texte = tr(`Not applied: ${sansPoint(st.error) || "the engine did not start"}. `, `Non appliqué\u00a0: ${sansPoint(trServeur(sansPoint(st.error))) || "le moteur n'a pas démarré"}. `, `未应用：${sansPoint(st.error) || "引擎未启动"}。`) + (st.restored === false
+      ? tr(`The previous settings did not start either: ${sansPoint(st.restore_error) || "no reason given"}.`, `Les réglages d'avant n'ont pas démarré non plus\u00a0: ${sansPoint(trServeur(sansPoint(st.restore_error))) || "aucune raison donnée"}.`, `之前的设置也未启动：${sansPoint(st.restore_error) || "未提供原因"}。`)
       : tr("The engine is back on its previous settings.", "Le moteur est revenu à ses réglages d'avant."));
   } else if (change) texte = tr("Not applied yet.", "Pas encore appliqué.");
   const genre = !fermable ? "" : refusMoteur || st.status === "failed" ? "echec" : "ok";
@@ -867,7 +867,7 @@ $("m-appliquer").onclick = async () => {
     relever();                                     // the pastille: waiting or loading at once
   } catch (e) {
     const raison = sansPoint(trServeur(sansPoint(e.detail)));   // (v0.16) the server's reason, in French too (SERVEUR_FR)
-    refusMoteur = e.detail ? tr(`Not applied: ${raison}.`, `Non appliqué\u00a0: ${raison}.`) : e.message;
+    refusMoteur = e.detail ? tr(`Not applied: ${raison}.`, `Non appliqué\u00a0: ${raison}.`, `未应用：${raison}。`) : e.message;
   }
   lireReglagesMoteur();
 };
@@ -958,7 +958,7 @@ function dessinerDefauts() {
     src.dataset.source = d.source;
     const retour = el.querySelector("[data-retour]");
     retour.hidden = d.source !== "page" || choixDefauts[d.key] === null;
-    const quoi = d.model_file != null ? tr(`Back to the model file's ${texteValeur(def, d.model_file)}`, `Revenir à la valeur du fichier du modèle (${texteValeur(def, d.model_file)})`)
+    const quoi = d.model_file != null ? tr(`Back to the model file's ${texteValeur(def, d.model_file)}`, `Revenir à la valeur du fichier du modèle (${texteValeur(def, d.model_file)})`, `返回模型文件的 ${texteValeur(def, d.model_file)}`)
       : tr("Back to the engine's default", "Revenir au défaut du moteur");
     retour.title = quoi;
     retour.setAttribute("aria-label", quoi);
@@ -983,7 +983,7 @@ function resumeDefauts(changes) {
   return Object.entries(changes).map(([k, v]) => {
     const def = DEFAUTS_REPONSES.find((x) => x.cle === k);
     const nom = trT(def ? def.nom : [k, k]).toLowerCase();
-    return v == null ? tr(`${nom} given back`, `${nom} rendu au défaut`) : `${nom} ${texteValeur(def || {}, v)}`;
+    return v == null ? tr(`${nom} given back`, `${nom} rendu au défaut`, `${nom} 已归还`) : `${nom} ${texteValeur(def || {}, v)}`;
   }).join(", ");
 }
 $("d-enregistrer").onclick = async () => {
@@ -996,13 +996,13 @@ $("d-enregistrer").onclick = async () => {
     if (!r.ok) throw await refus(r);
     const j = await r.json();
     if (reglagesMoteur && Array.isArray(j.defaults)) reglagesMoteur.defaults = j.defaults;
-    etatDefauts = tr(`Saved: ${resumeDefauts(corps.defaults)}.`, `Enregistré : ${resumeDefauts(corps.defaults)}.`);
+    etatDefauts = tr(`Saved: ${resumeDefauts(corps.defaults)}.`, `Enregistré : ${resumeDefauts(corps.defaults)}.`, `已保存：${resumeDefauts(corps.defaults)}。`);
     genreDefauts = "ok";
     choixDefauts = {};
     lireProps();                                      // the chat drawer's "Model defaults" follow
   } catch (e) {
     const raison = sansPoint(trServeur(sansPoint(e.detail)));   // (v0.16) the server's reason, in French too (SERVEUR_FR)
-    etatDefauts = e.detail ? tr(`Not saved: ${raison}.`, `Non enregistré : ${raison}.`) : e.message;
+    etatDefauts = e.detail ? tr(`Not saved: ${raison}.`, `Non enregistré : ${raison}.`, `未保存：${raison}。`) : e.message;
     genreDefauts = "echec";
   }
   envoiDefauts = false;
@@ -1094,7 +1094,7 @@ function etatModele(row, m) {
   const attenteIci = !(m && m.swap) && (live.queue || []).some((q) => q && q.api == null && q.model === row.id && q.model !== ((m && m.engine) || {}).model);
   if (attenteIci && (row.status || {}).value !== "loaded") return {cle: "loading", texte: tr("Waiting…", "En attente…")};
   const pct = v === "loading" && ((m && m.engine) || {}).model === row.id && live.load && live.load.percent != null ? live.load.percent : null;
-  if (v === "loading") return {cle: "loading", texte: pct != null ? tr(`Loading · ${nf(pct)}%`, `Chargement · ${nf(pct)}\u00a0%`) : tr("Loading…", "Chargement…")};
+  if (v === "loading") return {cle: "loading", texte: pct != null ? tr(`Loading · ${nf(pct)}%`, `Chargement · ${nf(pct)}\u00a0%`, `加载中 · ${nf(pct)}%`) : tr("Loading…", "Chargement…")};
   if (v === "unloading") return {cle: "loading", texte: tr("Unloading…", "Déchargement…")};
   if (v === "loaded") return row.asleep ? {cle: "asleep", texte: tr("Asleep", "En veille")} : {cle: "loaded", texte: tr("Loaded", "Chargé")};
   if (v === "failed") return {cle: "failed", texte: tr("Did not load", "N'a pas chargé"), erreur: (row.status || {}).error || ""};
@@ -1118,7 +1118,7 @@ function ligneModele(l, enService) {
   const infos = document.createElement("span");
   infos.className = "modele__infos morceaux--propres doux petit";
   const n = (l.row.meta || {}).n_ctx;
-  infos.innerHTML = morceaux([l.e.texte, n ? tr(`${nf(n)} tokens`, `${nf(n)}\u00a0jetons`) : null, modalites(l.row)]);
+  infos.innerHTML = morceaux([l.e.texte, n ? tr(`${nf(n)} tokens`, `${nf(n)}\u00a0jetons`, `${nf(n)} token`) : null, modalites(l.row)]);
   texte.append(nom, infos);
   if (l.e.erreur) {
     const er = document.createElement("span");
@@ -1143,16 +1143,16 @@ function ligneModele(l, enService) {
     const charge = enService && enService !== id && l.serviceCharge;
     q.textContent = l.conf === "remove"
       ? tr(`Remove ${id}? Its file (${go(l.s && l.s.taille)}\u00a0GB) is deleted from the model folder; you can download it again below.`,
-        `Supprimer ${id}\u00a0? Son fichier (${go(l.s && l.s.taille)}\u00a0Go) est effacé du dossier des modèles\u00a0; tu pourras le retélécharger plus bas.`)
+        `Supprimer ${id}\u00a0? Son fichier (${go(l.s && l.s.taille)}\u00a0Go) est effacé du dossier des modèles\u00a0; tu pourras le retélécharger plus bas.`, `移除 ${id}？其文件（${go(l.s && l.s.taille)} GB）将从模型文件夹中删除；你可以在下方重新下载。`)
       : l.conf === "unload"
-      ? tr(`Unload ${id}? Its memory on the GPUs is freed; the next message loads it again.`, `Décharger ${id}\u00a0? Sa mémoire sur les cartes est libérée\u00a0; le prochain message le recharge.`)
-      : charge ? tr(`Switch to ${id}? The server unloads ${enService}, then loads ${id}; requests wait meanwhile.`, `Passer à ${id}\u00a0? Le serveur décharge ${enService}, puis charge ${id}\u00a0; les demandes attendent pendant ce temps.`)
-        : tr(`Switch to ${id}? The server loads it; requests wait meanwhile.`, `Passer à ${id}\u00a0? Le serveur le charge\u00a0; les demandes attendent pendant ce temps.`);
+      ? tr(`Unload ${id}? Its memory on the GPUs is freed; the next message loads it again.`, `Décharger ${id}\u00a0? Sa mémoire sur les cartes est libérée\u00a0; le prochain message le recharge.`, `卸载 ${id}？其在 GPU 上的内存将被释放；下一条消息会再次加载它。`)
+      : charge ? tr(`Switch to ${id}? The server unloads ${enService}, then loads ${id}; requests wait meanwhile.`, `Passer à ${id}\u00a0? Le serveur décharge ${enService}, puis charge ${id}\u00a0; les demandes attendent pendant ce temps.`, `切换到 ${id}？服务器将卸载 ${enService}，然后加载 ${id}；期间请求将等待。`)
+        : tr(`Switch to ${id}? The server loads it; requests wait meanwhile.`, `Passer à ${id}\u00a0? Le serveur le charge\u00a0; les demandes attendent pendant ce temps.`, `切换到 ${id}？服务器将加载它；期间请求将等待。`);
     const a = document.createElement("div");
     a.className = "modele__actions";
     a.append(boutonModele("annuler", tr("Cancel", "Annuler"), tr("Cancel", "Annuler"), false),
       boutonModele("confirmer", l.conf === "remove" ? tr("Remove", "Supprimer") : l.conf === "unload" ? tr("Unload", "Décharger") : tr("Switch", "Changer"),
-        l.conf === "remove" ? tr(`Remove ${id}`, `Supprimer ${id}`) : l.conf === "unload" ? tr(`Unload ${id}`, `Décharger ${id}`) : tr(`Switch to ${id}`, `Passer à ${id}`),
+        l.conf === "remove" ? tr(`Remove ${id}`, `Supprimer ${id}`, `移除 ${id}`) : l.conf === "unload" ? tr(`Unload ${id}`, `Décharger ${id}`, `卸载 ${id}`) : tr(`Switch to ${id}`, `Passer à ${id}`, `切换到 ${id}`),
         false, "btn--accent"));
     c.append(q, a);
     d.append(c);
@@ -1180,11 +1180,11 @@ function dessinerModeles(m) {
     if (actuel && (e.cle === "loaded" || e.cle === "asleep")) {
       b = {quoi: "unload", libelle: tr("Unload", "Décharger"), interdit: bloque || occupe,
         titre: pourquoi || (occupe ? tr("A response is being written: unload it when it has finished.", "Une réponse s'écrit\u00a0: décharge-le quand elle est finie.")
-          : tr(`Unload ${row.id} and free its memory on the GPUs`, `Décharger ${row.id} et libérer sa mémoire sur les cartes`))};
+          : tr(`Unload ${row.id} and free its memory on the GPUs`, `Décharger ${row.id} et libérer sa mémoire sur les cartes`, `卸载 ${row.id} 并释放其在显卡上的内存`))};
     } else if (actuel && (e.cle === "unloaded" || e.cle === "failed")) {
-      b = {quoi: "load", libelle: tr("Load", "Charger"), interdit: bloque, titre: pourquoi || tr(`Load ${row.id}`, `Charger ${row.id}`)};
+      b = {quoi: "load", libelle: tr("Load", "Charger"), interdit: bloque, titre: pourquoi || tr(`Load ${row.id}`, `Charger ${row.id}`, `加载 ${row.id}`)};
     } else if (!actuel && e.cle !== "loading") {
-      b = {quoi: "use", libelle: tr("Use", "Utiliser"), interdit: bloque, titre: pourquoi || tr(`Switch to ${row.id}`, `Passer à ${row.id}`)};
+      b = {quoi: "use", libelle: tr("Use", "Utiliser"), interdit: bloque, titre: pourquoi || tr(`Switch to ${row.id}`, `Passer à ${row.id}`, `切换到 ${row.id}`)};
     }
     // (v0.9) Remove: a pack this page may delete (Catalogue.suppression: its model folder's, no config names it), never the
     // model in service
@@ -1192,8 +1192,8 @@ function dessinerModeles(m) {
     const tient = actuel && ["loaded", "asleep", "loading"].includes(e.cle);
     const s = !sup ? null : {taille: sup.size, interdit: bloque || tient || !sup.ok,
       titre: pourquoi || (tient ? tr(`${row.id} is the model in service: switch to another model, or unload it, first.`,
-        `Le modèle ${row.id} est celui en service\u00a0: passe à un autre modèle, ou décharge-le, d'abord.`)
-        : !sup.ok ? Catalogue.raison(sup.why, [row.id, sup.label]) : tr(`Remove ${row.id} from the disk`, `Supprimer ${row.id} du disque`))};
+        `Le modèle ${row.id} est celui en service\u00a0: passe à un autre modèle, ou décharge-le, d'abord.`, `${row.id} 是当前正在使用的模型：请先切换到其他模型或将其卸载。`)
+        : !sup.ok ? Catalogue.raison(sup.why, [row.id, sup.label]) : tr(`Remove ${row.id} from the disk`, `Supprimer ${row.id} du disque`, `从磁盘移除 ${row.id}`))};
     const conf = confirmation && confirmation.modele === row.id && !(confirmation.quoi === "remove" && (!s || s.interdit)) ? confirmation.quoi : "";
     return {row, e, actuel, b, s, conf};
   });
@@ -1214,12 +1214,12 @@ function dessinerModeles(m) {
   const pctEn = live.state === "loading" && live.load && live.load.percent != null ? ` ${nf(live.load.percent)}%` : "";
   const pctFr = pctEn ? ` ${nf(live.load.percent)}\u00a0%` : "";
   let texte = "", genre = "";
-  if (bascule) texte = bascule.phase === "unloading" ? tr(`Unloading ${bascule.from}…`, `Déchargement de ${bascule.from}…`)
-    : tr(`Loading ${bascule.to}…${pctEn}`, `Chargement de ${bascule.to}…${pctFr}`);
-  else if (attente) texte = tr(`Waiting for the current response to finish, then switching to ${attente.model}…`, `En attente de la fin de la réponse en cours, puis passage à ${attente.model}…`);
-  else if (enAction) texte = geste.quoi === "unload" ? tr(`Unloading ${geste.modele}…`, `Déchargement de ${geste.modele}…`)
-    : geste.quoi === "remove" ? tr(`Removing ${geste.modele}…`, `Suppression de ${geste.modele}…`)
-    : geste.quoi === "use" ? tr(`Switching to ${geste.modele}…`, `Passage à ${geste.modele}…`) : tr(`Loading ${geste.modele}…${pctEn}`, `Chargement de ${geste.modele}…${pctFr}`);
+  if (bascule) texte = bascule.phase === "unloading" ? tr(`Unloading ${bascule.from}…`, `Déchargement de ${bascule.from}…`, `正在卸载 ${bascule.from}…`)
+    : tr(`Loading ${bascule.to}…${pctEn}`, `Chargement de ${bascule.to}…${pctFr}`, `正在加载 ${bascule.to}…${pctEn}`);
+  else if (attente) texte = tr(`Waiting for the current response to finish, then switching to ${attente.model}…`, `En attente de la fin de la réponse en cours, puis passage à ${attente.model}…`, `等待当前响应完成，然后切换到 ${attente.model}…`);
+  else if (enAction) texte = geste.quoi === "unload" ? tr(`Unloading ${geste.modele}…`, `Déchargement de ${geste.modele}…`, `正在卸载 ${geste.modele}…`)
+    : geste.quoi === "remove" ? tr(`Removing ${geste.modele}…`, `Suppression de ${geste.modele}…`, `正在移除 ${geste.modele}…`)
+    : geste.quoi === "use" ? tr(`Switching to ${geste.modele}…`, `Passage à ${geste.modele}…`, `正在切换到 ${geste.modele}…`) : tr(`Loading ${geste.modele}…${pctEn}`, `Chargement de ${geste.modele}…${pctFr}`, `正在加载 ${geste.modele}…${pctEn}`);
   else if (resultatModeles) { texte = resultatModeles.texte; genre = resultatModeles.genre; }
   const etat = $("mo-etat-boite");
   $("mo-etat").textContent = texte;
@@ -1235,7 +1235,7 @@ function dessinerModeles(m) {
   if (aideModeles !== cleAide) {
     aideModeles = cleAide;
     if (liste.length > 1) aide.textContent = tr(`${liste.length} models on this server; one runs at a time. Switching unloads the one running, then loads the other; requests wait meanwhile.`,
-      `${liste.length}\u00a0modèles sur ce serveur, un seul tourne à la fois. Changer décharge celui qui tourne, puis charge l'autre\u00a0; les demandes attendent pendant ce temps.`);
+      `${liste.length}\u00a0modèles sur ce serveur, un seul tourne à la fois. Changer décharge celui qui tourne, puis charge l'autre\u00a0; les demandes attendent pendant ce temps.`, `此服务器上有 ${liste.length} 个模型包；一次只运行一个。切换时会卸载当前运行的模型包，然后加载另一个；期间请求会等待。`);
     else if (offres) aide.textContent = tr("One model on this server. Download another below: it joins this list by itself, and one runs at a time.",
       "Un seul modèle sur ce serveur. Télécharges-en un autre plus bas\u00a0: il rejoint cette liste tout seul, et un seul tourne à la fois.");
     else phraseDrapeaux(aide, tr("To switch between several models, list them in the server's config file (", "Pour passer d'un modèle à l'autre, liste-les dans le fichier de config du serveur ("),
@@ -1271,9 +1271,9 @@ async function supprimerModele(nom) {
     const j = await Catalogue.demanderSuppression(s.id);
     ok = true;
     texte = tr(`${nom} was removed: ${go(j.freed)}\u00a0GB freed on the disk. You can download it again below.`,
-      `${nom} est supprimé\u00a0: ${go(j.freed)}\u00a0Go rendus sur le disque. Tu peux le retélécharger plus bas.`);
+      `${nom} est supprimé\u00a0: ${go(j.freed)}\u00a0Go rendus sur le disque. Tu peux le retélécharger plus bas.`, `${nom} 已移除：磁盘上释放了 ${go(j.freed)}\u00a0GB。你可以在下方重新下载它。`);
   } catch (e) {
-    texte = tr(`${nom} was not removed. ${Catalogue.raison(e.detail || e.message, [nom, s.label])}`, `${nom} n'a pas été supprimé. ${Catalogue.raison(e.detail || e.message, [nom, s.label])}`);
+    texte = tr(`${nom} was not removed. ${Catalogue.raison(e.detail || e.message, [nom, s.label])}`, `${nom} n'a pas été supprimé. ${Catalogue.raison(e.detail || e.message, [nom, s.label])}`, `${nom} 未被移除。${Catalogue.raison(e.detail || e.message, [nom, s.label])}`);
   }
   geste.ok = ok;
   geste.apres = releveNumero;      // held until a reading that starts after this answer
@@ -1295,16 +1295,16 @@ async function faireGeste(quoi, modele) {
   const ok = !!(r && r.ok);
   let texte;
   if (ok) {
-    texte = quoi === "use" ? tr(`Now using ${modele}.`, `${modele} est maintenant en service.`)
-      : quoi === "unload" ? tr(`${modele} unloaded: its memory on the GPUs is free. The next message loads it again.`, `${modele} est déchargé\u00a0: sa mémoire sur les cartes est libre. Le prochain message le recharge.`)
-        : tr(`${modele} loaded.`, `${modele} est chargé.`);
+    texte = quoi === "use" ? tr(`Now using ${modele}.`, `${modele} est maintenant en service.`, `现在使用 ${modele}。`)
+      : quoi === "unload" ? tr(`${modele} unloaded: its memory on the GPUs is free. The next message loads it again.`, `${modele} est déchargé\u00a0: sa mémoire sur les cartes est libre. Le prochain message le recharge.`, `${modele} 已卸载：其在 GPU 上的内存已释放。下一条消息会再次加载它。`)
+        : tr(`${modele} loaded.`, `${modele} est chargé.`, `${modele} 已加载。`);
   } else {
     const msg = sansPoint((corps && corps.error && corps.error.message) || (r ? `HTTP ${r.status}` : tr("the server cannot be reached", "le serveur est injoignable")));
     const msgFr = sansPoint(trServeur(msg));        // (v0.16) the server's reason in French too (SERVEUR_FR); the English page keeps it as is
     if (r && r.status === 409 && quoi === "unload") texte = tr("Not unloaded: a response is being written or waiting. Unload it when it has finished.", "Pas déchargé\u00a0: une réponse s'écrit ou attend. Décharge-le quand elle est finie.");
     else if (r && r.status === 401) texte = tr("This server requires an API key: add it under Page settings.", "Ce serveur demande une clé d'API\u00a0: ajoute-la dans Réglages de la page.");
-    else if (quoi === "unload") texte = tr(`Not unloaded: ${msg}.`, `Pas déchargé\u00a0: ${msgFr}.`);
-    else texte = tr(`${modele} did not load: ${msg}.`, `${modele} n'a pas chargé\u00a0: ${msgFr}.`);
+    else if (quoi === "unload") texte = tr(`Not unloaded: ${msg}.`, `Pas déchargé\u00a0: ${msgFr}.`, `未卸载：${msg}。`);
+    else texte = tr(`${modele} did not load: ${msg}.`, `${modele} n'a pas chargé\u00a0: ${msgFr}.`, `${modele} 未加载：${msg}。`);
   }
   geste.ok = ok;
   geste.apres = releveNumero;      // held until a reading that starts after this answer
@@ -1460,19 +1460,19 @@ function dessinerPastille(m) {
   const pct = (live.load || {}).percent;
   const lu = partLue(live);
   const textes = {
-    chargement: tr(`Loading${pct != null ? ` · ${nf(pct)}%` : ""}`, `Chargement${pct != null ? ` · ${nf(pct)}\u00a0%` : ""}`),
-    lecture: tr(`Reading${lu != null ? ` · ${nf(lu * 100)}%` : ""}`, `Lecture${lu != null ? ` · ${nf(lu * 100)}\u00a0%` : ""}`),
-    reflexion: tr(`Thinking${live.tok_s ? ` · ${nf(live.tok_s, 1)} tokens/s` : ""}`, `Réflexion${live.tok_s ? ` · ${nf(live.tok_s, 1)}\u00a0jetons/s` : ""}`),
-    ecriture: tr(`Writing${live.tok_s ? ` · ${nf(live.tok_s, 1)} tokens/s` : ""}`, `Écriture${live.tok_s ? ` · ${nf(live.tok_s, 1)}\u00a0jetons/s` : ""}`),
+    chargement: tr(`Loading${pct != null ? ` · ${nf(pct)}%` : ""}`, `Chargement${pct != null ? ` · ${nf(pct)}\u00a0%` : ""}`, `加载中${pct != null ? ` · ${nf(pct)}%` : ""}`),
+    lecture: tr(`Reading${lu != null ? ` · ${nf(lu * 100)}%` : ""}`, `Lecture${lu != null ? ` · ${nf(lu * 100)}\u00a0%` : ""}`, `读取中${lu != null ? ` · ${nf(lu * 100)}%` : ""}`),
+    reflexion: tr(`Thinking${live.tok_s ? ` · ${nf(live.tok_s, 1)} tokens/s` : ""}`, `Réflexion${live.tok_s ? ` · ${nf(live.tok_s, 1)}\u00a0jetons/s` : ""}`, `思考中${live.tok_s ? ` · ${nf(live.tok_s, 1)} tokens/s` : ""}`),
+    ecriture: tr(`Writing${live.tok_s ? ` · ${nf(live.tok_s, 1)} tokens/s` : ""}`, `Écriture${live.tok_s ? ` · ${nf(live.tok_s, 1)}\u00a0jetons/s` : ""}`, `生成中${live.tok_s ? ` · ${nf(live.tok_s, 1)} tokens/s` : ""}`),
     attente: live.state === "unloaded" ? (m.images && m.images.server === "ready"
       ? (m.images.loaded === "video" ? tr("Video model loaded", "Modèle vidéo chargé") : tr("Image model loaded", "Modèle d'images chargé")) : tr("Model unloaded", "Modèle déchargé"))
-      : live.state === "asleep" ? tr("Asleep", "En\u00a0veille") : tr(`Waiting · ${nf(live.queued)}`, `En\u00a0attente · ${nf(live.queued)}`),
+      : live.state === "asleep" ? tr("Asleep", "En\u00a0veille") : tr(`Waiting · ${nf(live.queued)}`, `En\u00a0attente · ${nf(live.queued)}`, `等待中 · ${nf(live.queued)}`),
     repos: tr("Idle", "Au\u00a0repos"),
   };
   let t = textes[e] || tr("Idle", "Au\u00a0repos");
-  if (live.queued > 0 && e !== "attente") t += tr(` · ${nf(live.queued)} waiting`, ` · ${nf(live.queued)} en attente`);
+  if (live.queued > 0 && e !== "attente") t += tr(` · ${nf(live.queued)} waiting`, ` · ${nf(live.queued)} en attente`, ` · ${nf(live.queued)} 个等待中`);
   const im = m.images, enAttente = im ? (im.job ? 1 : 0) + (im.queued || 0) : 0;   // images waiting for the GPUs
-  if (enAttente) t += tr(` · ${nf(enAttente)} ${enAttente > 1 ? "images" : "image"} waiting`, ` · ${nf(enAttente)} ${enAttente > 1 ? "images" : "image"} en attente`);
+  if (enAttente) t += tr(` · ${nf(enAttente)} ${enAttente > 1 ? "images" : "image"} waiting`, ` · ${nf(enAttente)} ${enAttente > 1 ? "images" : "image"} en attente`, ` · ${nf(enAttente)} ${enAttente > 1 ? "张图像" : "张图像"} 等待中`);
   poserPastille(e, t);
 }
 /** (v0.16) Beside the pill, the cards the model runs on: each one's VRAM in use with its bar, its power and its load, from the
@@ -1506,18 +1506,18 @@ function dessinerGpus(m) {
     const num = el.querySelector(".gpu-haut__num");
     num.hidden = !plusieurs;
     num.textContent = String(g.index);
-    el.querySelector(".gpu-haut__pct").textContent = tr(`${nf(part)}%`, `${nf(part)}\u00a0%`);
+    el.querySelector(".gpu-haut__pct").textContent = tr(`${nf(part)}%`, `${nf(part)}\u00a0%`, `${nf(part)}%`);
     el.querySelector(".gpu-haut__barre > i").style.width = `${part.toFixed(1)}%`;
-    const reste = morceaux([g.power != null ? tr(`${nf(g.power)} W`, `${nf(g.power)}\u00a0W`) : null,
-                            g.util != null ? tr(`${nf(g.util)}% load`, `charge ${nf(g.util)}\u00a0%`) : null]);
+    const reste = morceaux([g.power != null ? tr(`${nf(g.power)} W`, `${nf(g.power)}\u00a0W`, `${nf(g.power)} W`) : null,
+                            g.util != null ? tr(`${nf(g.util)}% load`, `charge ${nf(g.util)}\u00a0%`, `${nf(g.util)}% 负载`) : null]);
     const r = el.querySelector(".gpu-haut__reste");
     if (r.innerHTML !== reste) r.innerHTML = reste;
     // the whole of it for whoever points at it or reads it aloud: the card, its VRAM in GB, power, load and temperature
-    const dit = [tr(`${nf(part)}% of its VRAM (${go(g.mem_used)} of ${go(g.mem_total, 0)} GB)`, `${nf(part)}\u00a0% de sa VRAM (${go(g.mem_used)} sur ${go(g.mem_total, 0)}\u00a0Go)`),
-                 g.power != null ? tr(`${nf(g.power)} W`, `${nf(g.power)}\u00a0W`) : null,
-                 g.util != null ? tr(`${nf(g.util)}% load`, `charge ${nf(g.util)}\u00a0%`) : null,
-                 g.temp != null ? tr(`${nf(g.temp)} °C`, `${nf(g.temp)}\u00a0°C`) : null].filter(Boolean).join(", ");
-    const nom = tr(`GPU ${g.index}`, `Carte\u00a0${g.index}`), titre = `${nom}${tr(": ", "\u00a0: ")}${dit}`;
+    const dit = [tr(`${nf(part)}% of its VRAM (${go(g.mem_used)} of ${go(g.mem_total, 0)} GB)`, `${nf(part)}\u00a0% de sa VRAM (${go(g.mem_used)} sur ${go(g.mem_total, 0)}\u00a0Go)`, `${nf(part)}% 的显存 (${go(g.mem_used)} / ${go(g.mem_total, 0)} GB)`),
+                 g.power != null ? tr(`${nf(g.power)} W`, `${nf(g.power)}\u00a0W`, `${nf(g.power)} W`) : null,
+                 g.util != null ? tr(`${nf(g.util)}% load`, `charge ${nf(g.util)}\u00a0%`, `${nf(g.util)}% 负载`) : null,
+                 g.temp != null ? tr(`${nf(g.temp)} °C`, `${nf(g.temp)}\u00a0°C`, `${nf(g.temp)} °C`) : null].filter(Boolean).join(", ");
+    const nom = tr(`GPU ${g.index}`, `Carte\u00a0${g.index}`, `显卡 ${g.index}`), titre = `${nom}${tr(": ", "\u00a0: ")}${dit}`;
     if (el.title !== titre) {
       el.title = titre;
       el.setAttribute("aria-label", nom);
@@ -1660,7 +1660,7 @@ Apropos.init({
 
 function faits(el, lignes) {
   el.innerHTML = lignes.filter((l) => l[1] != null && l[1] !== "").map(([k, v, copie]) => `<dt>${esc(k)}</dt><dd>${copie
-    ? `<code>${esc(v)}</code><button type="button" class="btn btn--icone" data-copier="${esc(v)}" aria-label="${tr(`Copy ${esc(k)}`, `Copier\u00a0: ${esc(k)}`)}" title="${tr("Copy", "Copier")}">${ic("copier")}</button>`
+    ? `<code>${esc(v)}</code><button type="button" class="btn btn--icone" data-copier="${esc(v)}" aria-label="${tr(`Copy ${esc(k)}`, `Copier\u00a0: ${esc(k)}`, `复制 ${esc(k)}`)}" title="${tr("Copy", "Copier")}">${ic("copier")}</button>`
     : esc(v)}</dd>`).join("");
 }
 function dessinerApropos(m) {
@@ -1682,23 +1682,23 @@ function dessinerApropos(m) {
   if (!chargeA) faits($("faits-moteur"), [
     // (v0.7) the engine's name for the pack's format, unless it has none: "unknown" said nothing (the DeepSeek pack, IQ2_XXS)
     [tr("Model", "Modèle"), nomModele ? `${nomModele}${eng.quant && !/^unknown$/i.test(eng.quant) ? ` · ${eng.quant}` : ""}` : lecture],
-    [tr("Engine", "Moteur"), tr(`Lapilli${eng.lapilli ? ` ${eng.lapilli}` : ""}, based on Basalt ${eng.version || eng.engine || ""}`, `Lapilli${eng.lapilli ? ` ${eng.lapilli}` : ""}, basé sur Basalt ${eng.version || eng.engine || ""}`).trim()],
+    [tr("Engine", "Moteur"), tr(`Lapilli${eng.lapilli ? ` ${eng.lapilli}` : ""}, based on Basalt ${eng.version || eng.engine || ""}`, `Lapilli${eng.lapilli ? ` ${eng.lapilli}` : ""}, basé sur Basalt ${eng.version || eng.engine || ""}`, `Lapilli${eng.lapilli ? ` ${eng.lapilli}` : ""}，基于 Basalt ${eng.version || eng.engine || ""}`).trim()],
     [tr("Updates", "Mises à jour"), Version.ligne(m.update)],
-    [tr("Context", "Contexte"), eng.max_context ? tr(`${nf(eng.max_context)} tokens`, `${nf(eng.max_context)}\u00a0jetons`) : null],
+    [tr("Context", "Contexte"), eng.max_context ? tr(`${nf(eng.max_context)} tokens`, `${nf(eng.max_context)}\u00a0jetons`, `${nf(eng.max_context)} token`) : null],
     ["Images", !santeLue ? lecture : sante.images ? tr("supported (vision on)", "prises en charge (vision activée)") : tr("no (vision off)", "non (vision désactivée)")],
-    [tr("Context memory", "Mémoire du contexte"), kv ? tr(`${kv}, ${eng.kv_resident ? `${nf(eng.kv_resident)} positions per layer on the GPUs, the rest in RAM` : "all on the GPUs"}`, `${kv}, ${eng.kv_resident ? `${nf(eng.kv_resident)} positions par couche sur les cartes, le reste en RAM` : "tout sur les cartes"}`) : null],
-    [tr("Experts on the GPUs", "Experts sur les cartes"), surCartes ? tr(`${nf(surCartes)}${tousExperts ? ` of ${nf(tousExperts)}` : ""} (${go(octetsCartes)} GB)`, `${nf(surCartes)}${tousExperts ? ` sur ${nf(tousExperts)}` : ""} (${go(octetsCartes)}\u00a0Go)`) : null],
-    [tr("Drafts", "Brouillons"), eng.spec ? tr(`on, drafts of up to ${nf(eng.spec)} tokens`, `activés, brouillons de ${nf(eng.spec)}\u00a0jetons au plus`) : null],
+    [tr("Context memory", "Mémoire du contexte"), kv ? tr(`${kv}, ${eng.kv_resident ? `${nf(eng.kv_resident)} positions per layer on the GPUs, the rest in RAM` : "all on the GPUs"}`, `${kv}, ${eng.kv_resident ? `${nf(eng.kv_resident)} positions par couche sur les cartes, le reste en RAM` : "tout sur les cartes"}`, `${kv}, ${eng.kv_resident ? `${nf(eng.kv_resident)} 个位置/层在显卡上，其余在内存中` : "全部在显卡上"}`) : null],
+    [tr("Experts on the GPUs", "Experts sur les cartes"), surCartes ? tr(`${nf(surCartes)}${tousExperts ? ` of ${nf(tousExperts)}` : ""} (${go(octetsCartes)} GB)`, `${nf(surCartes)}${tousExperts ? ` sur ${nf(tousExperts)}` : ""} (${go(octetsCartes)}\u00a0Go)`, `${nf(surCartes)}${tousExperts ? ` / ${nf(tousExperts)}` : ""} (${go(octetsCartes)} GB)`) : null],
+    [tr("Drafts", "Brouillons"), eng.spec ? tr(`on, drafts of up to ${nf(eng.spec)} tokens`, `activés, brouillons de ${nf(eng.spec)}\u00a0jetons au plus`, `支持最多 ${nf(eng.spec)} token 的草稿模型`) : null],
   ]);
   Version.dessiner(m.update);
   const cartes = (st.gpus || []).map((g) => g.name).filter(Boolean);
   const memes = cartes.length > 1 && cartes.every((n) => n === cartes[0]);
   faits($("faits-machine"), [
     [tr("GPUs", "Cartes"), cartes.length ? (memes ? `${cartes.length} × ${cartes[0]}` : cartes.join(", ")) : null],
-    [tr("PCIe links", "Liens PCIe"), (hw.gpus || []).length ? (hw.gpus || []).map((g) => tr(`GPU ${g.index}: PCIe ${g.pcie_gen_max || g.pcie_gen} x${g.pcie_width}`, `Carte ${g.index}\u00a0: PCIe ${g.pcie_gen_max || g.pcie_gen} x${g.pcie_width}`)).join(" · ") : null],
+    [tr("PCIe links", "Liens PCIe"), (hw.gpus || []).length ? (hw.gpus || []).map((g) => tr(`GPU ${g.index}: PCIe ${g.pcie_gen_max || g.pcie_gen} x${g.pcie_width}`, `Carte ${g.index}\u00a0: PCIe ${g.pcie_gen_max || g.pcie_gen} x${g.pcie_width}`, `显卡 ${g.index}：PCIe ${g.pcie_gen_max || g.pcie_gen} x${g.pcie_width}`)).join(" · ") : null],
     [tr("Driver", "Pilote"), st.driver ? `${st.driver}${st.cuda ? `, CUDA ${st.cuda}` : ""}` : null],
-    [tr("CPU", "Processeur"), st.cpu_name ? tr(`${nomProcesseur(st)}${st.cores ? `, ${nf(st.cores)} cores` : ""}${st.threads ? `, ${nf(st.threads)} threads` : ""}`, `${nomProcesseur(st)}${st.cores ? `, ${nf(st.cores)}\u00a0cœurs` : ""}${st.threads ? `, ${nf(st.threads)}\u00a0threads` : ""}`) : null],
-    ["RAM", hw.ram_total ? tr(`${go(hw.ram_total)} GB`, `${go(hw.ram_total)}\u00a0Go`) : null],
+    [tr("CPU", "Processeur"), st.cpu_name ? tr(`${nomProcesseur(st)}${st.cores ? `, ${nf(st.cores)} cores` : ""}${st.threads ? `, ${nf(st.threads)} threads` : ""}`, `${nomProcesseur(st)}${st.cores ? `, ${nf(st.cores)}\u00a0cœurs` : ""}${st.threads ? `, ${nf(st.threads)}\u00a0threads` : ""}`, `${nomProcesseur(st)}${st.cores ? `, ${nf(st.cores)} 核` : ""}${st.threads ? `, ${nf(st.threads)} 线程` : ""}`) : null],
+    ["RAM", hw.ram_total ? tr(`${go(hw.ram_total)} GB`, `${go(hw.ram_total)}\u00a0Go`, `${go(hw.ram_total)} GB`) : null],
   ]);
   const base = location.origin;
   faits($("faits-api"), [
@@ -1726,9 +1726,9 @@ const Version = (() => {
     const tag = u.latest;
     if (memoire.lire("version-fermee", null) === tag || (avis && avis.isConnected) || enCours || compactage) return;
     const fermer = () => memoire.ecrire("version-fermee", tag);
-    avis = annonce("info", tr(`Lapilli ${court(tag)} is available`, `Lapilli ${court(tag)} est disponible`),
+    avis = annonce("info", tr(`Lapilli ${court(tag)} is available`, `Lapilli ${court(tag)} est disponible`, `Lapilli ${court(tag)} 可用`),
       tr(`You have ${court(u.current)}. To update, follow the release notes.`,
-         `Tu as la ${court(u.current)}. Pour mettre à jour, suis les notes de version.`),
+         `Tu as la ${court(u.current)}. Pour mettre à jour, suis les notes de version.`, `你已拥有 ${court(u.current)}。要更新，请参见发行说明。`),
       0, {libelle: tr("Release notes", "Notes de version"), faire: () => { fermer(); window.open(u.url, "_blank", "noopener,noreferrer"); }});
     avis.querySelector(".annonce__actions .btn--icone").addEventListener("click", fermer);
   }
@@ -1739,11 +1739,11 @@ const Version = (() => {
     if (u.newer === true) {
       const j = u.published ? jourDe(Date.parse(u.published)) : "";       // "Today", "Yesterday", or a date
       const date = /^\d/.test(j) ? tr(j, `le ${j}`) : j.toLowerCase();
-      return tr(`${court(u.latest)} available${j ? `, published ${date}` : ""}`, `${court(u.latest)} disponible${j ? `, publiée ${date}` : ""}`);
+      return tr(`${court(u.latest)} available${j ? `, published ${date}` : ""}`, `${court(u.latest)} disponible${j ? `, publiée ${date}` : ""}`, `${court(u.latest)} 可用${j ? `, 发布于 ${date}` : ""}`);
     }
     if (u.newer === false) {
       const t = u.checked * 1000, aujourdhui = debutJour(t) === debutJour(Date.now());
-      return tr(`up to date (checked ${quand(t)})`, `à jour (vérifié ${aujourdhui ? "à " : ""}${quand(t)})`);
+      return tr(`up to date (checked ${quand(t)})`, `à jour (vérifié ${aujourdhui ? "à " : ""}${quand(t)})`, `已是最新（检查于 ${quand(t)}）`);
     }
     return u.failed ? tr("not checked yet (GitHub out of reach)", "pas encore vérifiées (GitHub injoignable)") : tr("not checked yet", "pas encore vérifiées");
   }
@@ -2006,17 +2006,17 @@ const Partage = (() => {
     dessinerConvs(); dessinerFil();
     await Imagier.passerDistant();
     // what joined, in counted pieces: "2 conversations, 5 images, 1 video"
-    const morceauxJoints = [jointes ? tr(`${nf(jointes)} conversation${jointes > 1 ? "s" : ""}`, `${nf(jointes)}\u00a0conversation${jointes > 1 ? "s" : ""}`) : "",
-      g.images ? tr(`${nf(g.images)} image${g.images > 1 ? "s" : ""}`, `${nf(g.images)}\u00a0image${g.images > 1 ? "s" : ""}`) : "",
-      g.videos ? tr(`${nf(g.videos)} video${g.videos > 1 ? "s" : ""}`, `${nf(g.videos)}\u00a0vidéo${g.videos > 1 ? "s" : ""}`) : ""].filter(Boolean);
+    const morceauxJoints = [jointes ? tr(`${nf(jointes)} conversation${jointes > 1 ? "s" : ""}`, `${nf(jointes)}\u00a0conversation${jointes > 1 ? "s" : ""}`, `${nf(jointes)} 条对话`) : "",
+      g.images ? tr(`${nf(g.images)} image${g.images > 1 ? "s" : ""}`, `${nf(g.images)}\u00a0image${g.images > 1 ? "s" : ""}`, `${nf(g.images)} 张图片`) : "",
+      g.videos ? tr(`${nf(g.videos)} video${g.videos > 1 ? "s" : ""}`, `${nf(g.videos)}\u00a0vidéo${g.videos > 1 ? "s" : ""}`, `${nf(g.videos)} 个视频`) : ""].filter(Boolean);
     oublierMode();
     if (depuisLocal || morceauxJoints.length) annoncerMode("succes", tr("Conversations and images kept on the server", "Conversations et images gardées sur le serveur"),
-      morceauxJoints.length ? tr(`This browser's own, now on the server: ${morceauxJoints.join(", ")}.`, `Celles de ce navigateur, maintenant sur le serveur\u00a0: ${morceauxJoints.join(", ")}.`)
+      morceauxJoints.length ? tr(`This browser's own, now on the server: ${morceauxJoints.join(", ")}.`, `Celles de ce navigateur, maintenant sur le serveur\u00a0: ${morceauxJoints.join(", ")}.`, `本浏览器自带的，现已在服务器上：${morceauxJoints.join(", ")}。`)
         : tr("Every device that opens this page sees the same conversations and images.", "Tous les appareils qui ouvrent cette page voient les mêmes conversations et images."), 6000);
     relever();                                       // what the server now keeps, read at once (About's line)
     const refuses = refusees + g.refusees;
     if (refuses) annoncerMode("alerte", tr(`${nf(refuses)} item${refuses > 1 ? "s" : ""} stayed in this browser only`,
-      refuses > 1 ? `${nf(refuses)} éléments sont restés dans ce navigateur seulement` : "Un élément est resté dans ce navigateur seulement"), detail(refus1 || g.refus1), 10000);
+      refuses > 1 ? `${nf(refuses)} éléments sont restés dans ce navigateur seulement` : "Un élément est resté dans ce navigateur seulement", `${nf(refuses)} 项 仅保留在此浏览器中`), detail(refus1 || g.refus1), 10000);
   }
   function sortir() {
     const etait = actif || attente;
@@ -2161,10 +2161,10 @@ const Partage = (() => {
       const montre = !!(actif && etat.shared && conv.shared && frais);
       $("partage-place").hidden = !montre;
       if (montre) $("partage-place").innerHTML = morceaux([tr("On the server", "Sur le serveur"),
-        tr(`${nf(nC)} conversation${nC === 1 ? "" : "s"}`, `${nf(nC)}\u00a0conversation${nC > 1 ? "s" : ""}`),
-        tr(`${nf(nI)} image${nI === 1 ? "" : "s"}`, `${nf(nI)}\u00a0image${nI > 1 ? "s" : ""}`),
-        nV ? tr(`${nf(nV)} video${nV === 1 ? "" : "s"}`, `${nf(nV)}\u00a0vidéo${nV > 1 ? "s" : ""}`) : "",
-        tr(`${taillePlace((conv.octets || 0) + (gal.octets || 0))}`, `${taillePlace((conv.octets || 0) + (gal.octets || 0), true)}`)]);
+        tr(`${nf(nC)} conversation${nC === 1 ? "" : "s"}`, `${nf(nC)}\u00a0conversation${nC > 1 ? "s" : ""}`, `${nf(nC)} 条对话`),
+        tr(`${nf(nI)} image${nI === 1 ? "" : "s"}`, `${nf(nI)}\u00a0image${nI > 1 ? "s" : ""}`, `${nf(nI)} 张图像`),
+        nV ? tr(`${nf(nV)} video${nV === 1 ? "" : "s"}`, `${nf(nV)}\u00a0vidéo${nV > 1 ? "s" : ""}`, `${nf(nV)} 个视频`) : "",
+        tr(`${taillePlace((conv.octets || 0) + (gal.octets || 0))}`, `${taillePlace((conv.octets || 0) + (gal.octets || 0), true)}`, `${taillePlace((conv.octets || 0) + (gal.octets || 0))}`)]);
     },
     async basculer(on) {
       enVol = true; this.dessiner();
@@ -2211,10 +2211,10 @@ function garderConvs() {
     if (convs.length <= 1) { annonce("alerte", tr("Browser storage full", "Stockage du navigateur plein"), tr("This conversation will not be kept after the page is closed.", "Cette conversation ne sera pas gardée une fois la page fermée."), 8000); break; }
     convs.pop(); retirees++;
   }
-  if (retirees && !averti) { averti = true; annonce("alerte", tr("Made room in the browser", "Place libérée dans le navigateur"), tr(`Oldest conversations removed: ${nf(retirees)}.`, `Conversations les plus anciennes retirées\u00a0: ${nf(retirees)}.`), 8000); }
+  if (retirees && !averti) { averti = true; annonce("alerte", tr("Made room in the browser", "Place libérée dans le navigateur"), tr(`Oldest conversations removed: ${nf(retirees)}.`, `Conversations les plus anciennes retirées\u00a0: ${nf(retirees)}.`, `已移除最早的对话：${nf(retirees)} 条。`), 8000); }
   if (imagesRetirees && !avertiImages) {
     avertiImages = true;
-    annonce("alerte", tr("Images removed from the browser", "Images retirées du navigateur"), tr(`${imagesRetirees > 1 ? `The ${nf(imagesRetirees)} oldest images are no longer kept` : "The oldest image is no longer kept"}; their conversations remain.`, imagesRetirees > 1 ? `Les ${nf(imagesRetirees)} images les plus anciennes ne sont plus gardées\u202f; leurs conversations restent.` : "L'image la plus ancienne n'est plus gardée\u202f; sa conversation reste."), 8000);
+    annonce("alerte", tr("Images removed from the browser", "Images retirées du navigateur"), tr(`${imagesRetirees > 1 ? `The ${nf(imagesRetirees)} oldest images are no longer kept` : "The oldest image is no longer kept"}; their conversations remain.`, imagesRetirees > 1 ? `Les ${nf(imagesRetirees)} images les plus anciennes ne sont plus gardées\u202f; leurs conversations restent.` : "L'image la plus ancienne n'est plus gardée\u202f; sa conversation reste.", `${imagesRetirees > 1 ? "不再保留最旧的 ${nf(imagesRetirees)} 张图像" : "不再保留最旧的图像"}；它们的对话仍保留。`), 8000);
   }
   memoire.ecrire("courante", courante);
 }
@@ -2229,7 +2229,7 @@ function dessinerConvs() {
     h += `<div class="conv${c.id === courante ? " conv--active" : ""}" data-id="${esc(c.id)}">` +
       `<button type="button" class="conv__ouvrir" data-ouvrir="${esc(c.id)}" title="${esc(c.titre)}"${c.id === courante ? ' aria-current="true"' : ""}>` +
       `<span class="conv__titre">${esc(c.titre)}</span><span class="conv__heure">${esc(heure(c.modifie))}</span></button>` +
-      `<button type="button" class="conv__suppr" data-suppr="${esc(c.id)}" title="${tr("Delete conversation", "Supprimer la conversation")}" aria-label="${tr(`Delete conversation: ${esc(c.titre)}`, `Supprimer la conversation\u00a0: ${esc(c.titre)}`)}">${ic("corbeille", "ic ic--p")}</button></div>`;
+      `<button type="button" class="conv__suppr" data-suppr="${esc(c.id)}" title="${tr("Delete conversation", "Supprimer la conversation")}" aria-label="${tr(`Delete conversation: ${esc(c.titre)}`, `Supprimer la conversation\u00a0: ${esc(c.titre)}`, `删除对话：${esc(c.titre)}`)}">${ic("corbeille", "ic ic--p")}</button></div>`;
   }
   liste.innerHTML = h;
 }
@@ -2755,11 +2755,11 @@ function majCompaction(m) {
     const live = (mesures && mesures.live) || {};
     const lu = live.state === "reading" ? partLue(live) : null;
     titre = [tr("Compacting conversation", "Compaction de la conversation"), compactage.phase === "ecriture" ? tr("writing the summary", "écriture du résumé") : compactage.phase === "reflexion" ? tr("thinking", "réflexion")
-      : lu != null ? tr(`reading ${nf(lu * 100)}%`, `lecture ${nf(lu * 100)}\u00a0%`) : tr("reading", "lecture")];
+      : lu != null ? tr(`reading ${nf(lu * 100)}%`, `lecture ${nf(lu * 100)}\u00a0%`, `已阅读 ${nf(lu * 100)}%`) : tr("reading", "lecture")];
     if (m.texte && !det._ouvert) { det._ouvert = true; det.open = true; }      // the summary shows while it is written
   } else {
-    titre = [leger ? tr("Earlier thinking left out", "Réflexion d'avant retirée") : tr("Conversation compacted", "Conversation compactée"), m.avant != null && m.apres != null ? tr(`${nf(m.avant)} → about ${nf(m.apres)} tokens`, `${nf(m.avant)} → environ ${nf(m.apres)}\u00a0jetons`)
-      : m.avant != null ? tr(`from ${nf(m.avant)} tokens`, `avant\u00a0: ${nf(m.avant)}\u00a0jetons`) : null];
+    titre = [leger ? tr("Earlier thinking left out", "Réflexion d'avant retirée") : tr("Conversation compacted", "Conversation compactée"), m.avant != null && m.apres != null ? tr(`${nf(m.avant)} → about ${nf(m.apres)} tokens`, `${nf(m.avant)} → environ ${nf(m.apres)}\u00a0jetons`, `从 ${nf(m.avant)} token → 约 ${nf(m.apres)} token`)
+      : m.avant != null ? tr(`from ${nf(m.avant)} tokens`, `avant\u00a0: ${nf(m.avant)}\u00a0jetons`, `来自 ${nf(m.avant)} token`) : null];
   }
   const t = el.querySelector(".compaction__titre"), html = morceaux(titre);
   if (t._html !== html) { t._html = html; t.innerHTML = html; }
@@ -2769,8 +2769,8 @@ function majCompaction(m) {
     rep.innerHTML = leger ? `<p>${tr("The thinking of the responses above is no longer sent to the model. Every message stays as written.", "La réflexion des réponses ci-dessus n'est plus envoyée au modèle. Chaque message reste tel quel.")}</p>`
       : m.texte ? enHtml(m.texte) : "";
   }
-  const meta = leger ? [quand(m.temps)] : [m.ecrits != null ? tr(`${nf(m.ecrits)} tokens`, `${nf(m.ecrits)}\u00a0jetons`) : null, m.duree != null ? tr(`${nf(m.duree, 1)} s`, `${nf(m.duree, 1)}\u00a0s`) : null,
-    m.gardes != null ? tr(`${nf(m.gardes)} ${m.gardes === 1 ? "step" : "steps"} kept as written`, `${nf(m.gardes)} ${m.gardes < 2 ? "étape gardée telle quelle" : "étapes gardées telles quelles"}`) : null, quand(m.temps)];
+  const meta = leger ? [quand(m.temps)] : [m.ecrits != null ? tr(`${nf(m.ecrits)} tokens`, `${nf(m.ecrits)}\u00a0jetons`, `${nf(m.ecrits)} token`) : null, m.duree != null ? tr(`${nf(m.duree, 1)} s`, `${nf(m.duree, 1)}\u00a0s`, `${nf(m.duree, 1)} 秒`) : null,
+    m.gardes != null ? tr(`${nf(m.gardes)} ${m.gardes === 1 ? "step" : "steps"} kept as written`, `${nf(m.gardes)} ${m.gardes < 2 ? "étape gardée telle quelle" : "étapes gardées telles quelles"}`, `${nf(m.gardes)} ${m.gardes === 1 ? "个步骤" : "个步骤"} 保留原样`) : null, quand(m.temps)];
   el.querySelector(".meta-texte").innerHTML = vivant ? "" : morceaux(meta);
   el.querySelector(".meta-actions").hidden = vivant;
   el.querySelector("[data-copier-msg]").hidden = leger;
@@ -2815,14 +2815,14 @@ function dessinerJauge() {
   const puce = $("btn-jauge");
   puce.hidden = !connu;
   puce.dataset.niveau = haut ? "haut" : "";
-  puce.title = connu ? tr(`Context: ${environ ? "about " : ""}${nf(utilise)} of ${nf(total)} tokens`, `Contexte\u00a0: ${environ ? "environ " : ""}${nf(utilise)} sur ${nf(total)}\u00a0jetons`) : tr("Context", "Contexte");
+  puce.title = connu ? tr(`Context: ${environ ? "about " : ""}${nf(utilise)} of ${nf(total)} tokens`, `Contexte\u00a0: ${environ ? "environ " : ""}${nf(utilise)} sur ${nf(total)}\u00a0jetons`, `上下文：${environ ? "约 " : ""}${nf(utilise)} / ${nf(total)} tokens`) : tr("Context", "Contexte");
   $("jauge-arc").style.strokeDasharray = `${pct} 100`;
-  $("jauge-texte").textContent = tr(`${connu && environ ? "~" : ""}${pct}%`, `${connu && environ ? "~" : ""}${pct}\u00a0%`);
-  $("o-jauge").textContent = connu ? tr(`${environ ? "about " : ""}${nf(utilise)} / ${nf(total)} tokens`, `${environ ? "environ " : ""}${nf(utilise)} / ${nf(total)}\u00a0jetons`) : "";
+  $("jauge-texte").textContent = tr(`${connu && environ ? "~" : ""}${pct}%`, `${connu && environ ? "~" : ""}${pct}\u00a0%`, `${connu && environ ? "~" : ""}${pct}%`);
+  $("o-jauge").textContent = connu ? tr(`${environ ? "about " : ""}${nf(utilise)} / ${nf(total)} tokens`, `${environ ? "environ " : ""}${nf(utilise)} / ${nf(total)}\u00a0jetons`, `${environ ? "约 " : ""}${nf(utilise)} / ${nf(total)} tokens`) : "";
   $("jauge-barre-boite").dataset.niveau = haut ? "haut" : "";
   $("jauge-barre").style.width = `${pct}%`;
   const reste = Math.max(0, total - utilise);         // (v0.16) French counts under 2 as one: "0 restant"
-  $("jauge-note").innerHTML = connu ? morceaux([tr(`${environ ? "about " : ""}${pct}% used`, `${environ ? "environ " : ""}${pct}\u00a0% utilisés`), trN(reste, `${nf(reste)} remaining`, `${nf(reste)} remaining`, `${nf(reste)} restant`, `${nf(reste)} restants`)])
+  $("jauge-note").innerHTML = connu ? morceaux([tr(`${environ ? "about " : ""}${pct}% used`, `${environ ? "environ " : ""}${pct}\u00a0% utilisés`, `${environ ? "约 " : ""}${pct}% 已使用`), trN(reste, `${nf(reste)} remaining`, `${nf(reste)} remaining`, `${nf(reste)} restant`, `${nf(reste)} restants`, `剩余 ${nf(reste)}`)])
     : esc(c && c.messages.length ? tr("Known after the next response.", "Connu après la prochaine réponse.") : tr("Known after the first response.", "Connu après la première réponse."));
   // the button, and under it what it would do now: said, not left to a tooltip on a greyed button
   const plan = planCompaction(c, "manuel");
@@ -2871,8 +2871,8 @@ function elementMessage(m, i) {
       for (const i of m.images) {
         if (i.image) {
           const b = document.createElement("button");
-          b.type = "button"; b.className = "image-msg"; b.title = tr(`${i.nom}: view full size`, `${i.nom}\u00a0: voir en grand`);
-          b.setAttribute("aria-label", tr(`View image ${i.nom} full size`, `Voir l'image ${i.nom} en grand`));
+          b.type = "button"; b.className = "image-msg"; b.title = tr(`${i.nom}: view full size`, `${i.nom}\u00a0: voir en grand`, `${i.nom}：查看原图`);
+          b.setAttribute("aria-label", tr(`View image ${i.nom} full size`, `Voir l'image ${i.nom} en grand`, `查看图片 ${i.nom} 原图`));
           const v = document.createElement("img");
           v.src = i.image; v.alt = i.nom;
           // its on-screen size, computed here (280 x 200 at most, proportions kept) so the frame fits tightly around it
@@ -2885,7 +2885,7 @@ function elementMessage(m, i) {
           const p = document.createElement("span");
           p.className = "piece piece--fixe";
           p.innerHTML = ic("fichier", "ic ic--p");
-          const n = document.createElement("span"); n.className = "piece__nom"; n.textContent = tr(`${i.nom} (no longer kept)`, `${i.nom} (n'est plus gardée)`); p.appendChild(n);
+          const n = document.createElement("span"); n.className = "piece__nom"; n.textContent = tr(`${i.nom} (no longer kept)`, `${i.nom} (n'est plus gardée)`, `${i.nom}（不再保留）`); p.appendChild(n);
           w.appendChild(p);
         }
       }
@@ -2931,8 +2931,8 @@ function majReflexion(el, m, vivant) {
   const enTrain = vivant && !m.texte && !aDesOutils(m) && !m.erreur;   // a tool call ends the thinking
   det.dataset.vivant = enTrain ? "1" : "0";
   const s = enTrain && enCours && enCours.debutRefl ? (performance.now() - enCours.debutRefl) / 1000 : m.reflexionS;
-  el.querySelector(".reflexion__titre").textContent = enTrain ? tr(`Thinking${s != null ? ` · ${nf(s, 0)} s` : ""}`, `Réflexion${s != null ? ` · ${nf(s, 0)}\u00a0s` : ""}`)
-    : m.reflexionS != null ? tr(`Thought for ${nf(m.reflexionS, 1)} s`, `A réfléchi pendant ${nf(m.reflexionS, 1)}\u00a0s`) : tr("Thinking", "Réflexion");
+  el.querySelector(".reflexion__titre").textContent = enTrain ? tr(`Thinking${s != null ? ` · ${nf(s, 0)} s` : ""}`, `Réflexion${s != null ? ` · ${nf(s, 0)}\u00a0s` : ""}`, `思考中${s != null ? ` · ${nf(s, 0)} 秒` : ""}`)
+    : m.reflexionS != null ? tr(`Thought for ${nf(m.reflexionS, 1)} s`, `A réfléchi pendant ${nf(m.reflexionS, 1)}\u00a0s`, `思考耗时 ${nf(m.reflexionS, 1)} 秒`) : tr("Thinking", "Réflexion");
   const corps = el.querySelector(".reflexion__corps");
   if (det.open) {
     const enBas = corps.scrollHeight - corps.scrollTop - corps.clientHeight < 40;
@@ -2977,7 +2977,7 @@ function majLapilli(el, m, vivant) {
   // a notice's buttons as one group: they go to the next line together, on the right
   const actions = (b) => (b ? `<span class="fin-note__actions">${b}</span>` : "");
   if (!vivant && outils) {                           // the page has no tools
-    notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("info", "ic ic--p")}<span>${tr(`${m.outils.length > 1 ? "The model wanted to use tools." : "The model wanted to use a tool."} This page has none: nothing was run.`, `${m.outils.length > 1 ? "Le modèle voulait utiliser des outils." : "Le modèle voulait utiliser un outil."} Cette page n'en a aucun\u00a0: rien n'a été exécuté.`)}</span></span></div>`);
+    notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("info", "ic ic--p")}<span>${tr(`${m.outils.length > 1 ? "The model wanted to use tools." : "The model wanted to use a tool."} This page has none: nothing was run.`, `${m.outils.length > 1 ? "Le modèle voulait utiliser des outils." : "Le modèle voulait utiliser un outil."} Cette page n'en a aucun\u00a0: rien n'a été exécuté.`, `${m.outils.length > 1 ? "模型想要使用工具。" : "模型想要使用一个工具。"} 本页面没有可用工具：未执行任何操作。`)}</span></span></div>`);
   }
   if (!vivant && m.fin === "length") {
     // the length the response asked for, or the end of the context: with no length, or fewer tokens than the
@@ -2997,16 +2997,16 @@ function majLapilli(el, m, vivant) {
       const plan = !suite && avant ? planReessai(conv, avant, m) : null;
       const plusLong = enDernier && !plan && contextePlusLong(), pensif = enDernier && !plan && penseDe(m) * 2 > (m.ecrits || 0);
       const lien = `<a href="#apropos/reglages" data-vers-moteur>${tr("About", "À propos")}</a>`;
-      const pense = pensif ? (m.pense != null ? tr(`, ${nf(m.pense)} of them for its thinking`, `, dont ${nf(m.pense)} pour sa réflexion`) : tr(", most of them for its thinking", ", la plupart pour sa réflexion")) : "";
-      const conseil = pensif ? tr(` Choose a shorter thinking${plusLong ? `, or make the context longer under ${lien}` : ""}.`, ` Choisis une réflexion plus courte${plusLong ? `, ou allonge le contexte dans «\u00a0${lien}\u00a0»` : ""}.`) : plusLong ? tr(` Make it longer under ${lien}.`, ` Allonge-le dans «\u00a0${lien}\u00a0».`) : "";
-      notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("alerte", "ic ic--p")}<span>${tr(`The response filled the model's context${ctx ? ` (${nf(ctx)}\u00a0tokens)` : ""}`, `La réponse a rempli le contexte du modèle${ctx ? ` (${nf(ctx)}\u00a0jetons)` : ""}`)}${pense}.${conseil}</span></span>` +
+      const pense = pensif ? (m.pense != null ? tr(`, ${nf(m.pense)} of them for its thinking`, `, dont ${nf(m.pense)} pour sa réflexion`, `，其中 ${nf(m.pense)} 个用于思考`) : tr(", most of them for its thinking", ", la plupart pour sa réflexion")) : "";
+      const conseil = pensif ? tr(` Choose a shorter thinking${plusLong ? `, or make the context longer under ${lien}` : ""}.`, ` Choisis une réflexion plus courte${plusLong ? `, ou allonge le contexte dans «\u00a0${lien}\u00a0»` : ""}.`, ` 选择更短的推理${plusLong ? `，或在 ${lien} 下延长上下文` : ""}。`) : plusLong ? tr(` Make it longer under ${lien}.`, ` Allonge-le dans «\u00a0${lien}\u00a0».`, `在 ${lien} 下增加长度。`) : "";
+      notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("alerte", "ic ic--p")}<span>${tr(`The response filled the model's context${ctx ? ` (${nf(ctx)}\u00a0tokens)` : ""}`, `La réponse a rempli le contexte du modèle${ctx ? ` (${nf(ctx)}\u00a0jetons)` : ""}`, `回复已填满模型的上下文${ctx ? `（${nf(ctx)}\u00a0token）` : ""}`)}${pense}.${conseil}</span></span>` +
         actions((suite ? `<button type="button" class="btn btn--doux" data-compacter-poursuivre>${tr("Compact and continue", "Compacter et reprendre")}</button>`
           : plan ? `<button type="button" class="btn btn--doux" data-compacter-reessayer>${tr("Compact and try again", "Compacter et réessayer")}</button>` : "") +
           (pensif ? `<button type="button" class="btn btn--doux" data-ouvrir-reglages>${tr("Settings", "Réglages")}</button>` : "")) + `</div>`);
     } else {
       const conv2 = convCourante(), place = (+sante.max_context || 0) - (m.lus || 0) - (m.ecritsDernier ?? m.ecrits ?? 0);
       const encore = conv2 && continuable(conv2, m) && place > Math.min(1024, (+sante.max_context || 0) / 8);
-      notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("alerte", "ic ic--p")}<span>${tr(`The response reached the maximum length (${nf(m.limite)}\u00a0tokens).`, `La réponse a atteint la longueur maximale (${nf(m.limite)}\u00a0jetons).`)}</span></span>` +
+      notes.push(`<div class="fin-note"><span class="fin-note__texte">${ic("alerte", "ic ic--p")}<span>${tr(`The response reached the maximum length (${nf(m.limite)}\u00a0tokens).`, `La réponse a atteint la longueur maximale (${nf(m.limite)}\u00a0jetons).`, `响应达到最大长度（${nf(m.limite)} tokens）。`)}</span></span>` +
         actions((encore ? `<button type="button" class="btn btn--doux" data-poursuivre>${tr("Continue", "Reprendre")}</button>` : "") +
           `<button type="button" class="btn btn--doux" data-ouvrir-reglages>${tr("Settings", "Réglages")}</button>`) + `</div>`);
     }
@@ -3139,10 +3139,10 @@ function resumeOutil(o, enTrain) {
     if (longs.length) {
       const plus = longs.reduce((a, b) => (b.length > a.length ? b : a));
       const lignes = plus.split("\n").length;
-      infos.push(lignes > 1 ? tr(`${nf(lignes)} lines`, `${nf(lignes)}\u00a0lignes`) : tr(`${nf(plus.length)} characters`, `${nf(plus.length)}\u00a0caractères`));
+      infos.push(lignes > 1 ? tr(`${nf(lignes)} lines`, `${nf(lignes)}\u00a0lignes`, `${nf(lignes)} 行`) : tr(`${nf(plus.length)} characters`, `${nf(plus.length)}\u00a0caractères`, `${nf(plus.length)} 个字符`));
     }
   } else if (o.args) {
-    infos.push(tr(`${nf(String(o.args).length)} characters`, `${nf(String(o.args).length)}\u00a0caractères`));
+    infos.push(tr(`${nf(String(o.args).length)} characters`, `${nf(String(o.args).length)}\u00a0caractères`, `${nf(String(o.args).length)} 个字符`));
   }
   return `<span class="outil__nom"><span class="insecable">${enTrain ? tr("Tool call in progress:", "Appel d'outil en cours\u00a0:") : tr("Tool call:", "Appel d'outil\u00a0:")}</span> ` +
     `<code>${esc(o.nom || tr("unnamed", "sans nom"))}</code></span>` + (infos.length ? `<span class="outil__infos">${morceaux(infos)}</span>` : "");
@@ -3166,7 +3166,7 @@ function corpsOutil(o, vivant) {
 }
 function outilEnMarkdown(o) {        // for the Markdown export: readable arguments, long ones as code blocks
   const {objet} = lireArgs(o.args);
-  const md = [tr(`_Tool call: ${o.nom || "unnamed"} (not run)_`, `_Appel d'outil\u00a0: ${o.nom || "sans nom"} (non exécuté)_`), ""];
+  const md = [tr(`_Tool call: ${o.nom || "unnamed"} (not run)_`, `_Appel d'outil\u00a0: ${o.nom || "sans nom"} (non exécuté)_`, `_工具调用：${o.nom || "unnamed"}（未运行）_`), ""];
   if (!objet || typeof objet !== "object" || Array.isArray(objet)) return md.concat([blocCode(String(o.args || ""), "json")]);
   const langue = langueOutil(objet);
   for (const [cle, v] of Object.entries(objet)) {
@@ -3224,7 +3224,7 @@ let reglages = {...DEFAUTS, ...memoire.lire("reglages", {})};
 const NOMS_REFLEXION = {none: tr("No thinking", "Aucune réflexion"), low: tr("Short thinking", "Réflexion courte"), medium: tr("Medium thinking", "Réflexion moyenne"), high: tr("Long thinking", "Réflexion longue")};
 const AIDE_REFLEXION = {none: tr("answers right away", "répond tout de suite"), low: tr("thinks a little", "réfléchit un peu"), medium: tr("thinks, then answers", "réfléchit, puis répond"), high: tr("thinks it through", "réfléchit à fond")};
 function resumeReglages() {
-  const l = reglages.longueur > 0 ? tr(`${nf(reglages.longueur)} tokens max`, `${nf(reglages.longueur)}\u00a0jetons max`) : tr("no limit", "sans limite");
+  const l = reglages.longueur > 0 ? tr(`${nf(reglages.longueur)} tokens max`, `${nf(reglages.longueur)}\u00a0jetons max`, `最多 ${nf(reglages.longueur)} 个 token`) : tr("no limit", "sans limite");
   $("reglage-resume").textContent = `${NOMS_REFLEXION[reglages.reflexion] || tr("Medium thinking", "Réflexion moyenne")} · ${l}`;
 }
 // the lengths a response may ask for: from 1,024 up to the server's context (/health max_context: the steps below
@@ -3238,7 +3238,7 @@ function construirePaliers() {
   paliersPour = ctx;
   const option = (v, texte) => { const o = document.createElement("option"); o.value = String(v); o.textContent = texte; return o; };
   const valeurs = PALIERS.filter((v) => (ctx > 0 ? v < ctx : v <= 32768));
-  $("r-longueur").replaceChildren(...valeurs.map((v) => option(v, tr(`${nf(v)} tokens`, `${nf(v)}\u00a0jetons`))), option(0, tr("No limit", "Sans limite")));
+  $("r-longueur").replaceChildren(...valeurs.map((v) => option(v, tr(`${nf(v)} tokens`, `${nf(v)}\u00a0jetons`, `${nf(v)} 个 token`))), option(0, tr("No limit", "Sans limite")));
   ligneContexte();
 }
 // the drawer's context line; with the Engine settings card on About, a link to it
@@ -3253,7 +3253,7 @@ function ligneContexte() {
   c.hidden = !(ctx > 0);
   c.replaceChildren();
   if (!(ctx > 0)) return;
-  c.append(tr(`This model's context: ${nf(ctx)}\u00a0tokens, the conversation and the response together.`, `Contexte de ce modèle\u00a0: ${nf(ctx)}\u00a0jetons, pour la conversation et la réponse ensemble.`));
+  c.append(tr(`This model's context: ${nf(ctx)}\u00a0tokens, the conversation and the response together.`, `Contexte de ce modèle\u00a0: ${nf(ctx)}\u00a0jetons, pour la conversation et la réponse ensemble.`, `该模型的上下文：${nf(ctx)} 个 token，包含对话和回复。`));
   if (!lien) return;
   const a = document.createElement("a");
   a.href = "#apropos/reglages";
@@ -3271,7 +3271,7 @@ function chargerTiroir() {
   construirePaliers();
   const sel = $("r-longueur");
   if (![...sel.options].some((o) => +o.value === +reglages.longueur)) {   // a length kept from another model: in its place
-    const o = document.createElement("option"); o.value = String(reglages.longueur); o.textContent = tr(`${nf(reglages.longueur)} tokens`, `${nf(reglages.longueur)}\u00a0jetons`);
+    const o = document.createElement("option"); o.value = String(reglages.longueur); o.textContent = tr(`${nf(reglages.longueur)} tokens`, `${nf(reglages.longueur)}\u00a0jetons`, `${nf(reglages.longueur)} 个 token`);
     sel.insertBefore(o, [...sel.options].find((x) => +x.value === 0 || +x.value > reglages.longueur) || null);
   }
   sel.value = String(reglages.longueur);
@@ -3293,7 +3293,7 @@ function chargerTiroir() {
   $("r-compaction-etapes").value = reglages.compactionEtapes;
   if (document.activeElement !== $("r-compaction-consigne")) $("r-compaction-consigne").value = reglages.compactionConsigne || COMPACTION.CONSIGNE;
   dessinerJauge();
-  $("r-defauts").textContent = tr(`Model defaults: temperature ${nf(defautsModele.temperature, 2)}, top-p ${nf(defautsModele.top_p, 2)}, top-k ${nf(defautsModele.top_k)}.`, `Valeurs par défaut du modèle\u00a0: température ${nf(defautsModele.temperature, 2)}\u202f; top-p ${nf(defautsModele.top_p, 2)}\u202f; top-k ${nf(defautsModele.top_k)}.`);
+  $("r-defauts").textContent = tr(`Model defaults: temperature ${nf(defautsModele.temperature, 2)}, top-p ${nf(defautsModele.top_p, 2)}, top-k ${nf(defautsModele.top_k)}.`, `Valeurs par défaut du modèle\u00a0: température ${nf(defautsModele.temperature, 2)}\u202f; top-p ${nf(defautsModele.top_p, 2)}\u202f; top-k ${nf(defautsModele.top_k)}.`, `模型默认值：temperature ${nf(defautsModele.temperature, 2)}，top-p ${nf(defautsModele.top_p, 2)}，top-k ${nf(defautsModele.top_k)}。`);
   resumeReglages();
 }
 function garderReglages(note = tr("Saved in this browser.", "Gardés dans ce navigateur.")) {
@@ -3375,17 +3375,17 @@ function ajouterFichiers(liste) {
   for (const f of liste) {
     if (f.type.startsWith("image/")) {
       if (!sante.images) { annonce("alerte", tr("No images", "Pas d'images"), tr("This server reads text only (vision is off).", "Ce serveur ne lit que du texte (vision désactivée)."), 6000); continue; }
-      if (f.size > MAX_IMAGE) { annonce("alerte", tr("Image too large", "Image trop volumineuse"), tr(`${f.name} is over 32 MB.`, `${f.name} dépasse 32\u00a0Mo.`), 6000); continue; }
+      if (f.size > MAX_IMAGE) { annonce("alerte", tr("Image too large", "Image trop volumineuse"), tr(`${f.name} is over 32 MB.`, `${f.name} dépasse 32\u00a0Mo.`, `${f.name} 超过 32 MB。`), 6000); continue; }
       lireImage(f).then((p) => { pieces.push(p); dessinerPieces(); })
-        .catch(() => annonce("erreur", tr("Unreadable image", "Image illisible"), tr(`${f.name}: this browser cannot read it.`, `${f.name}\u00a0: ce navigateur ne peut pas la lire.`), 6000));
+        .catch(() => annonce("erreur", tr("Unreadable image", "Image illisible"), tr(`${f.name}: this browser cannot read it.`, `${f.name}\u00a0: ce navigateur ne peut pas la lire.`, `${f.name}：此浏览器无法读取。`), 6000));
       continue;
     }
-    if (!estTexte(f)) { annonce("alerte", tr("Not a text file", "Pas un fichier texte"), tr(`${f.name}: attach text (code, notes, logs, data).`, `${f.name}\u00a0: joins du texte (code, notes, journaux, données).`), 6000); continue; }
-    if (f.size > MAX_FICHIER) { annonce("alerte", tr("File too large", "Fichier trop volumineux"), tr(`${f.name} is over 512 KB.`, `${f.name} dépasse 512\u00a0Ko.`), 6000); continue; }
+    if (!estTexte(f)) { annonce("alerte", tr("Not a text file", "Pas un fichier texte"), tr(`${f.name}: attach text (code, notes, logs, data).`, `${f.name}\u00a0: joins du texte (code, notes, journaux, données).`, `${f.name}：附加文本（代码、笔记、日志、数据）。`), 6000); continue; }
+    if (f.size > MAX_FICHIER) { annonce("alerte", tr("File too large", "Fichier trop volumineux"), tr(`${f.name} is over 512 KB.`, `${f.name} dépasse 512\u00a0Ko.`, `${f.name} 超过 512 KB。`), 6000); continue; }
     const r = new FileReader();
     r.onload = () => {
       const texte = String(r.result);
-      if (texte.includes("\u0000")) { annonce("alerte", tr("Not a text file", "Pas un fichier texte"), tr(`${f.name} looks like a binary file.`, `${f.name} ressemble à un fichier binaire.`), 6000); return; }
+      if (texte.includes("\u0000")) { annonce("alerte", tr("Not a text file", "Pas un fichier texte"), tr(`${f.name} looks like a binary file.`, `${f.name} ressemble à un fichier binaire.`, `${f.name} 看起来是二进制文件。`), 6000); return; }
       pieces.push({nom: f.name, texte});
       dessinerPieces();
     };
@@ -3408,7 +3408,7 @@ function dessinerPieces() {
     } else c.innerHTML = ic("fichier", "ic ic--p");
     const n = document.createElement("span"); n.className = "piece__nom"; n.textContent = p.nom; n.title = p.nom; c.appendChild(n);
     const x = document.createElement("button");
-    x.type = "button"; x.className = "btn btn--icone"; x.title = tr("Remove", "Retirer"); x.setAttribute("aria-label", tr(`Remove ${p.nom}`, `Retirer ${p.nom}`));
+    x.type = "button"; x.className = "btn btn--icone"; x.title = tr("Remove", "Retirer"); x.setAttribute("aria-label", tr(`Remove ${p.nom}`, `Retirer ${p.nom}`, `移除 ${p.nom}`));
     x.innerHTML = ic("croix");
     x.onclick = () => { pieces.splice(i, 1); dessinerPieces(); };
     c.appendChild(x);
@@ -3594,30 +3594,30 @@ function activite() {
     : enCours.premier && maintenant - enCours.premier > 800 ? enCours.morceaux / ((maintenant - enCours.premier) / 1000) : null;
   let phase = enCours.phase, txt = [], barreLue = null, bouton = "";
   if (echecs >= 3 && phase !== "ecriture" && phase !== "reflexion" && phase !== "outil") {
-    txt = [tr("Server unreachable", "Serveur injoignable"), tr(`${nf(dur, 0)} s`, `${nf(dur, 0)}\u00a0s`)];
+    txt = [tr("Server unreachable", "Serveur injoignable"), tr(`${nf(dur, 0)} s`, `${nf(dur, 0)}\u00a0s`, `${nf(dur, 0)} 秒`)];
   } else if (phase === "envoi" || phase === "lecture") {
     if (live.state === "loading") {
       phase = "lecture";
-      txt = [tr("Loading the model", "Chargement du modèle"), (live.load || {}).percent != null ? tr(`${nf(live.load.percent)}%`, `${nf(live.load.percent)}\u00a0%`) : null];
+      txt = [tr("Loading the model", "Chargement du modèle"), (live.load || {}).percent != null ? tr(`${nf(live.load.percent)}%`, `${nf(live.load.percent)}\u00a0%`, `${nf(live.load.percent)}%`) : null];
       barreLue = ((live.load || {}).percent || 0) / 100;
     } else if (live.queued > 0 && live.state !== "reading") {
-      txt = [tr("Waiting in line", "En file d'attente"), tr(`${nf(live.queued)} ahead`, `${nf(live.queued)} devant`)];
+      txt = [tr("Waiting in line", "En file d'attente"), tr(`${nf(live.queued)} ahead`, `${nf(live.queued)} devant`, `${nf(live.queued)} 个排队`)];
     } else {
       phase = "lecture";
       const lu = live.state === "reading" ? partLue(live) : null;
-      txt = [enCours.suite ? tr("Reading the conversation", "Lecture de la conversation") : tr("Reading your message", "Lecture de ton message"), live.state === "reading" && live.prompt_tokens ? tr(`${nf(live.prompt_tokens)} tokens`, `${nf(live.prompt_tokens)}\u00a0jetons`) : null,
-             lu != null ? tr(`${nf(lu * 100)}%`, `${nf(lu * 100)}\u00a0%`) : null, dur >= 1 ? tr(`${nf(dur, 0)} s`, `${nf(dur, 0)}\u00a0s`) : null];
+      txt = [enCours.suite ? tr("Reading the conversation", "Lecture de la conversation") : tr("Reading your message", "Lecture de ton message"), live.state === "reading" && live.prompt_tokens ? tr(`${nf(live.prompt_tokens)} tokens`, `${nf(live.prompt_tokens)}\u00a0jetons`, `${nf(live.prompt_tokens)} token`) : null,
+             lu != null ? tr(`${nf(lu * 100)}%`, `${nf(lu * 100)}\u00a0%`, `${nf(lu * 100)}%`) : null, dur >= 1 ? tr(`${nf(dur, 0)} s`, `${nf(dur, 0)}\u00a0s`, `${nf(dur, 0)} 秒`) : null];
       barreLue = live.state === "reading" ? lu || 0 : null;
     }
   } else if (phase === "reflexion") {
     const s = enCours.debutRefl ? (maintenant - enCours.debutRefl) / 1000 : 0;
-    txt = [enCours.maintenantDemande ? tr("End of thinking requested", "Fin de la réflexion demandée") : tr("Thinking", "Réflexion"), tr(`${nf(s, 0)} s`, `${nf(s, 0)}\u00a0s`), trN(jetons, `${nf(jetons)} token`, `${nf(jetons)} tokens`, `${nf(jetons)}\u00a0jeton`, `${nf(jetons)}\u00a0jetons`), vitesse ? tr(`${nf(vitesse, 1)} tokens/s`, `${nf(vitesse, 1)}\u00a0jetons/s`) : null];
+    txt = [enCours.maintenantDemande ? tr("End of thinking requested", "Fin de la réflexion demandée") : tr("Thinking", "Réflexion"), tr(`${nf(s, 0)} s`, `${nf(s, 0)}\u00a0s`, `${nf(s, 0)} 秒`), trN(jetons, `${nf(jetons)} token`, `${nf(jetons)} tokens`, `${nf(jetons)}\u00a0jeton`, `${nf(jetons)}\u00a0jetons`, `${nf(jetons)} token`), vitesse ? tr(`${nf(vitesse, 1)} tokens/s`, `${nf(vitesse, 1)}\u00a0jetons/s`, `${nf(vitesse, 1)} token/秒`) : null];
     if (!enCours.maintenantDemande) bouton = `<button type="button" class="btn btn--doux" data-repondre-maintenant title="${tr("Stop thinking and answer right away", "Arrêter de réfléchir et répondre tout de suite")}">${ic("maintenant", "ic ic--p")}${tr("Answer now", "Répondre maintenant")}</button>`;
   } else if (phase === "outil") {
     const o = aDesOutils(m) ? m.outils[m.outils.length - 1] : null;
-    txt = [tr("Tool call", "Appel d'outil"), o && o.nom ? o.nom : null, trN(jetons, `${nf(jetons)} token`, `${nf(jetons)} tokens`, `${nf(jetons)}\u00a0jeton`, `${nf(jetons)}\u00a0jetons`), vitesse ? tr(`${nf(vitesse, 1)} tokens/s`, `${nf(vitesse, 1)}\u00a0jetons/s`) : null];
+    txt = [tr("Tool call", "Appel d'outil"), o && o.nom ? o.nom : null, trN(jetons, `${nf(jetons)} token`, `${nf(jetons)} tokens`, `${nf(jetons)}\u00a0jeton`, `${nf(jetons)}\u00a0jetons`, `${nf(jetons)} token`), vitesse ? tr(`${nf(vitesse, 1)} tokens/s`, `${nf(vitesse, 1)}\u00a0jetons/s`, `${nf(vitesse, 1)} token/秒`) : null];
   } else {
-    txt = [tr("Writing", "Écriture"), trN(jetons, `${nf(jetons)} token`, `${nf(jetons)} tokens`, `${nf(jetons)}\u00a0jeton`, `${nf(jetons)}\u00a0jetons`), vitesse ? tr(`${nf(vitesse, 1)} tokens/s`, `${nf(vitesse, 1)}\u00a0jetons/s`) : null];
+    txt = [tr("Writing", "Écriture"), trN(jetons, `${nf(jetons)} token`, `${nf(jetons)} tokens`, `${nf(jetons)}\u00a0jeton`, `${nf(jetons)}\u00a0jetons`, `${nf(jetons)} token`), vitesse ? tr(`${nf(vitesse, 1)} tokens/s`, `${nf(vitesse, 1)}\u00a0jetons/s`, `${nf(vitesse, 1)} token/秒`) : null];
   }
   box.dataset.phase = phase;
   const cle = JSON.stringify([phase, txt, barreLue == null ? null : Math.round(barreLue * 100), bouton ? 1 : 0]);
@@ -3800,20 +3800,20 @@ async function demander(c, rattrapage = false, suite = null) {
   if (m.arretee) meta.push(tr("Stopped", "Arrêtée"));
   if (m.erreur) meta.push(tr("Error", "Erreur"));
   const environJ = enCours.morceaux + (avant ? avant.ecrits : 0);     // (v0.16) each word agrees with its count: "1 token", "environ 1 jeton"
-  if (n != null) meta.push(trN(n, `${nf(n)} token`, `${nf(n)} tokens`, `${nf(n)}\u00a0jeton`, `${nf(n)}\u00a0jetons`));
-  else if (enCours.morceaux) meta.push(trN(environJ, `about ${nf(environJ)} token`, `about ${nf(environJ)} tokens`, `environ ${nf(environJ)}\u00a0jeton`, `environ ${nf(environJ)}\u00a0jetons`));
-  if (m.suites) meta.push(m.suites === 1 ? tr("continued", "reprise") : tr(`continued ${m.suites} times`, `reprise ${m.suites} fois`));
+  if (n != null) meta.push(trN(n, `${nf(n)} token`, `${nf(n)} tokens`, `${nf(n)}\u00a0jeton`, `${nf(n)}\u00a0jetons`, `${nf(n)} token`));
+  else if (enCours.morceaux) meta.push(trN(environJ, `about ${nf(environJ)} token`, `about ${nf(environJ)} tokens`, `environ ${nf(environJ)}\u00a0jeton`, `environ ${nf(environJ)}\u00a0jetons`, `约 ${nf(environJ)} token`));
+  if (m.suites) meta.push(m.suites === 1 ? tr("continued", "reprise") : tr(`continued ${m.suites} times`, `reprise ${m.suites} fois`, `已续传 ${m.suites} 次`));
   const vit = timings && timings.predicted_per_second ? timings.predicted_per_second
     : n && enCours.premier && maintenant - enCours.premier > 250 ? n / ((maintenant - enCours.premier) / 1000) : null;
-  if (vit) meta.push(tr(`${nf(vit, 1)} tokens/s`, `${nf(vit, 1)}\u00a0jetons/s`));
+  if (vit) meta.push(tr(`${nf(vit, 1)} tokens/s`, `${nf(vit, 1)}\u00a0jetons/s`, `${nf(vit, 1)} token/s`));
   // the reading speed only means something for a long message (a short one is read in an instant, fixed costs included)
-  if (timings && timings.prompt_n >= 1024 && timings.prompt_ms >= 100 && timings.prompt_per_second) meta.push(tr(`reading ${nf(timings.prompt_per_second)} tokens/s`, `lecture ${nf(timings.prompt_per_second)}\u00a0jetons/s`));
-  if (m.reflexionS != null) meta.push(tr(`thinking ${nf(m.reflexionS, 1)} s`, `réflexion ${nf(m.reflexionS, 1)}\u00a0s`));
-  meta.push(tr(`${nf(duree, 1)} s`, `${nf(duree, 1)}\u00a0s`));
+  if (timings && timings.prompt_n >= 1024 && timings.prompt_ms >= 100 && timings.prompt_per_second) meta.push(tr(`reading ${nf(timings.prompt_per_second)} tokens/s`, `lecture ${nf(timings.prompt_per_second)}\u00a0jetons/s`, `预填充 ${nf(timings.prompt_per_second)} token/s`));
+  if (m.reflexionS != null) meta.push(tr(`thinking ${nf(m.reflexionS, 1)} s`, `réflexion ${nf(m.reflexionS, 1)}\u00a0s`, `思考 ${nf(m.reflexionS, 1)} 秒`));
+  meta.push(tr(`${nf(duree, 1)} s`, `${nf(duree, 1)}\u00a0s`, `${nf(duree, 1)} 秒`));
   m.meta = meta;
   const titre = [];
-  if (usage) titre.push(tr(`Message read: ${nf(usage.prompt_tokens)} tokens${usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens ? ` (${nf(usage.prompt_tokens_details.cached_tokens)} reused from the cache)` : ""}`, `Message lu\u00a0: ${nf(usage.prompt_tokens)}\u00a0jetons${usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens ? ` (dont ${nf(usage.prompt_tokens_details.cached_tokens)} réutilisés depuis le cache)` : ""}`));
-  if (timings && timings.draft_n) titre.push(tr(`Drafts accepted: ${nf(timings.draft_n_accepted)} of ${nf(timings.draft_n)}`, `Brouillons acceptés\u00a0: ${nf(timings.draft_n_accepted)} sur ${nf(timings.draft_n)}`));
+  if (usage) titre.push(tr(`Message read: ${nf(usage.prompt_tokens)} tokens${usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens ? ` (${nf(usage.prompt_tokens_details.cached_tokens)} reused from the cache)` : ""}`, `Message lu\u00a0: ${nf(usage.prompt_tokens)}\u00a0jetons${usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens ? ` (dont ${nf(usage.prompt_tokens_details.cached_tokens)} réutilisés depuis le cache)` : ""}`, `消息已读取：${nf(usage.prompt_tokens)} token${usage.prompt_tokens_details && usage.prompt_tokens_details.cached_tokens ? `（其中 ${nf(usage.prompt_tokens_details.cached_tokens)} 来自缓存复用）` : ""}`));
+  if (timings && timings.draft_n) titre.push(tr(`Drafts accepted: ${nf(timings.draft_n_accepted)} of ${nf(timings.draft_n)}`, `Brouillons acceptés\u00a0: ${nf(timings.draft_n_accepted)} sur ${nf(timings.draft_n)}`, `草稿接受：${nf(timings.draft_n_accepted)} / ${nf(timings.draft_n)}`));
   m.metaTitre = titre.join("\n");
   const fini = enCours;
   enCours = null;
@@ -3857,7 +3857,7 @@ async function demander(c, rattrapage = false, suite = null) {
 function exporter() {
   const c = convCourante();
   if (!c || !c.messages.length) { annonce("info", tr("Nothing to save", "Rien à enregistrer"), tr("The conversation is empty.", "La conversation est vide."), 3000); return; }
-  const md = [`# ${c.titre}`, "", tr(`_${quand(c.cree)}, with Lapilli (${(mesures && mesures.engine && mesures.engine.model) || sante.model})_`, `_${quand(c.cree)}, avec Lapilli (${(mesures && mesures.engine && mesures.engine.model) || sante.model})_`), ""];
+  const md = [`# ${c.titre}`, "", tr(`_${quand(c.cree)}, with Lapilli (${(mesures && mesures.engine && mesures.engine.model) || sante.model})_`, `_${quand(c.cree)}, avec Lapilli (${(mesures && mesures.engine && mesures.engine.model) || sante.model})_`, `_${quand(c.cree)}，使用 Lapilli（${(mesures && mesures.engine && mesures.engine.model) || sante.model}）_`), ""];
   for (const m of c.messages) {
     if (estNoeud(m)) {
       if (estAllege(m)) md.push(tr("_The thinking of the responses above was left out of the context from here on._", "_À partir d'ici, la réflexion des réponses ci-dessus est retirée du contexte._"), "");
@@ -3866,8 +3866,8 @@ function exporter() {
     }
     if (m.role === "user") {
       md.push(tr("## You", "## Toi"), "", m.texte || "");
-      for (const f of m.fichiers || []) md.push("", tr(`_Attached file: ${f.nom}_`, `_Fichier joint\u00a0: ${f.nom}_`));
-      for (const i of m.images || []) md.push("", tr(`_Attached image: ${i.nom}_`, `_Image jointe\u00a0: ${i.nom}_`));
+      for (const f of m.fichiers || []) md.push("", tr(`_Attached file: ${f.nom}_`, `_Fichier joint\u00a0: ${f.nom}_`, `_附件文件：${f.nom}_`));
+      for (const i of m.images || []) md.push("", tr(`_Attached image: ${i.nom}_`, `_Image jointe\u00a0: ${i.nom}_`, `_附件图片：${i.nom}_`));
       md.push("");
     } else {
       md.push("## Lapilli", "");

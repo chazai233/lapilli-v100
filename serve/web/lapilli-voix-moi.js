@@ -6,6 +6,7 @@
 const VoixMoi = (() => {
   const TEXTES = {
     fr: "Bonjour, c'est moi. Quand je te parle, n'écoute que ma voix. Ce soir, il y aura peut-être la télé, ou quelqu'un qui discute à côté. Demain matin, je te demanderai la météo, une recette de cuisine, ou un coup de main pour mon travail.",
+    zh: "你好，是我。我跟你说话的时候，请只听我的声音。今晚可能开着电视，或者旁边有人在聊天。明天早上，我会问你天气、一道菜的做法，或者请你帮我处理一点工作。",
     en: "Hello, it's me. When I talk to you, listen to my voice only. Tonight the television may be on, or someone may be chatting next to me. Tomorrow morning I will ask you for the weather, a recipe, or a little help with my work.",
   };
   const ASSEZ_S = 12, MOINS_S = 6, TROP_S = 60;      // seconds of speech that fill the bar; from which one may stop; of sound at most
