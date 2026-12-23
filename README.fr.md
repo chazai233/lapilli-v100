@@ -30,7 +30,7 @@
   <a href="#essayé-par-la-communauté">Communauté</a> ·
   <a href="#démarrage-rapide-windows">Démarrage rapide</a> ·
   <a href="#compiler">Compiler</a> ·
-  <a href="README.md">English</a>
+  <a href="README.en.md">English</a>
 </p>
 
 Basalt ne vise que Blackwell (sm_120). Lapilli est pour les cartes V100 seulement (sm_70) : pour une carte Blackwell, prenez
@@ -1512,4 +1512,4 @@ documentation, est sur [github.com/jesdga95/basalt](https://github.com/jesdga95/
 la documentation de Basalt, écrite pour Blackwell, avec les pages propres à Lapilli (les bancs, comment il tourne sur une
 V100, l'onglet Images, la voix, les adaptateurs LoRA, les rapports de la communauté).
 
-English: [README.md](README.md).
+English: [README.en.md](README.en.md).
